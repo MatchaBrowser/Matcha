@@ -57,10 +57,8 @@ public final class ExtensionInstaller {
         let identity = await SafariExtensionFinder.identity(ofAppExtensionAt: appExtension.extensionURL)
         let installed = installedIdentifier(of: appExtension, identity: identity)
         let taken = Set(manager.installedIdentifiers)
-        guard let identifier = installed ?? ExtensionIdentifier.forAppExtension(
-                  bundleIdentifier: appExtension.bundleIdentifier,
-                  avoiding: taken,
-              ),
+        let bundleIdentifier = appExtension.bundleIdentifier
+        guard let identifier = installed ?? ExtensionIdentifier.forAppExtension(bundleIdentifier: bundleIdentifier, avoiding: taken),
               let bundle = Bundle(url: appExtension.extensionURL)
         else {
             throw ExtensionInstallError.unreadable
