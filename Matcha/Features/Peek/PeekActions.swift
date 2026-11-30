@@ -1,5 +1,9 @@
 import AppKit
 import Foundation
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import WebKit
 
 /// Closing the peek, opening it as a tab; keyboard focus follows.

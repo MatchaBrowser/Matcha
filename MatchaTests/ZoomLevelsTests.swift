@@ -1,6 +1,10 @@
 import AppKit
 import Foundation
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import Testing
 
 /// Zoom levels (task 5.4): Safari's, next and previous step from any zoom, bounds, displayed text, and ⌘= read as ⌘+.

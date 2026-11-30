@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Background of a row or a tile: marked for the selected tab, light on hover.

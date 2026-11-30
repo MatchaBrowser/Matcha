@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// History row: site icon (the cached one, otherwise the initial), title, domain and time of the day's last

@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 extension View {

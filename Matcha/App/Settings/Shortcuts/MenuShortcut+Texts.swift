@@ -1,4 +1,8 @@
 import Foundation
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 
 extension MenuShortcut {
     /// Name in Settings > Shortcuts: the menu item's title (one title for the items that change, such as “Hide

@@ -1,4 +1,8 @@
 import Foundation
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 
 /// Moving a mini window's page into a Space (“Open in Space”).
 @MainActor

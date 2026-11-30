@@ -1,4 +1,8 @@
 import Foundation
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 
 /// The session of a private window, made once, when the window first shows (audit R5).
 @MainActor

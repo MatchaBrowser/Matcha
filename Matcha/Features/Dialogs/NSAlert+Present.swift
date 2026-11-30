@@ -1,4 +1,8 @@
 import AppKit
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 
 extension NSWindow {
     /// True if a sheet can open on this window now: visible, without a sheet already.

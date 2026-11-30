@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Top row of the sidebar: room for the window's buttons, a button that hides or shows the sidebar (like ⌃⌘S),

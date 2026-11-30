@@ -1,4 +1,8 @@
 import AppKit
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 
 /// AppKit settings of the window that SwiftUI does not expose.
 @MainActor

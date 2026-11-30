@@ -1,5 +1,9 @@
 import AppKit
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import Testing
 
 /// Menus of task 5.4, read in the tests' host app: “Print…” (⌘P) and the zoom commands (⌘0, ⌘+, ⌘-) exist only once,

@@ -1,4 +1,8 @@
 import AppKit
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Icon of a pinned folder or of a Space (`SidebarIcon`): its emoji, which keeps its colors; its SF Symbol, tinted

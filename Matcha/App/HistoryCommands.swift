@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// History menu: homepage, reopening closed tabs (⇧⌘T, audit H2), back and forward for the front page, the tabs of the

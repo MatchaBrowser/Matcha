@@ -1,6 +1,10 @@
 import CoreGraphics
 import Foundation
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import Testing
 
 /// Sign-in windows (task 5.8): when a window opened by a page becomes one, its size and position.

@@ -2,6 +2,10 @@ import CoreGraphics
 import Foundation
 import ImageIO
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import Testing
 import WebKit
 
@@ -67,10 +71,10 @@ struct TabSnapshotTests {
         let webView = tab.loadedWebView
         #expect(webView.window == nil)
         // Never shown: no size, no snapshot.
-        #expect(await TabLifecycleProbes.snapshot(of: webView, url: tab.url) == nil)
+        #expect(await TabLifecycleProbes.snapshot(of: tab.makePageIfNeeded(), url: tab.url) == nil)
 
         webView.frame = CGRect(x: 0, y: 0, width: 800, height: 600)
-        let snapshot = try #require(await TabLifecycleProbes.snapshot(of: webView, url: tab.url))
+        let snapshot = try #require(await TabLifecycleProbes.snapshot(of: tab.makePageIfNeeded(), url: tab.url))
         #expect(snapshot.url == tab.url)
         #expect(snapshot.pageWidth == 800)
         let size = try pixelSize(of: snapshot.data)

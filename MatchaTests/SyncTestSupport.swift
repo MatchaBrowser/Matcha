@@ -1,6 +1,10 @@
 import CryptoKit
 import Foundation
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 
 extension SyncIdentifiers {
     /// Identifiers of the test account: the same for all the simulated Macs.

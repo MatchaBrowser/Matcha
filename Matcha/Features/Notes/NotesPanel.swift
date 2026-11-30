@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Notes panel of a window (task 12.3), to the right of the card: the note of the page shown in its editor, or an

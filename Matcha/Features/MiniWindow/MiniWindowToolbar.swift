@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Toolbar of a mini window: close, back (if there is a previous page), the address (a click edits it, like ⌘L)

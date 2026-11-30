@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Banner line of a website's request to do something: “zoom.us wants to open “Zoom”.” (audit W2) or “example.com wants

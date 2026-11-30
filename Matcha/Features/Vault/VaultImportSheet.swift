@@ -1,4 +1,8 @@
 import AppKit
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Import into the vault (`VAULT.md` § 10): a file of Chrome, Safari, Firefox, Bitwarden, 1Password, CXF or a Matcha

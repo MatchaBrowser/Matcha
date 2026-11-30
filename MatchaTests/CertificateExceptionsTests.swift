@@ -1,5 +1,9 @@
 import Foundation
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import Security
 import Testing
 import WebKit

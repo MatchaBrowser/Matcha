@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Circle at the bottom right of the sidebar (task 7.9), in place of the “+”: the sync account's avatar, in a ring

@@ -1,5 +1,9 @@
 import Foundation
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftData
 import Testing
 
@@ -36,6 +40,7 @@ struct BrowserSessionTests {
         let session = try #require(BrowserSession.launch(
             defaults: defaults,
             environment: ["XCTestConfigurationFilePath": "/tmp/x"],
+            services: SessionServices(),
         ) { _ in .quit })
         let inMemory = session.container.configurations.allSatisfy(\.isStoredInMemoryOnly)
         #expect(inMemory)
@@ -52,19 +57,21 @@ struct BrowserSessionTests {
         let defaults = testDefaults.make()
         var asked = 0
 
-        #expect(BrowserSession.launch(defaults: defaults, environment: [:], storeURL: store) { _ in
+        #expect(BrowserSession.launch(defaults: defaults, environment: [:], storeURL: store, services: SessionServices()) { _ in
             asked += 1
             return .quit
         } == nil)
         #expect(try Data(contentsOf: store) == garbage)
 
-        let memory = try #require(BrowserSession.launch(defaults: defaults, environment: [:], storeURL: store) { _ in
-            .continueWithoutSaving
-        })
+        let memory = try #require(BrowserSession
+            .launch(defaults: defaults, environment: [:], storeURL: store, services: SessionServices()) { _ in
+                .continueWithoutSaving
+            })
         #expect(memory.isInMemory)
         #expect(try Data(contentsOf: store) == garbage)
 
-        let fresh = try #require(BrowserSession.launch(defaults: defaults, environment: [:], storeURL: store) { _ in .startOver })
+        let fresh = try #require(BrowserSession
+            .launch(defaults: defaults, environment: [:], storeURL: store, services: SessionServices()) { _ in .startOver })
         #expect(!fresh.isInMemory)
         #expect(fresh.spaces.count == 1)
         let aside = try FileManager.default.contentsOfDirectory(atPath: folder.path).filter { $0.hasPrefix("matcha.store.unreadable-") }

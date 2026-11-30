@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Settings > Sync (task 7.9, `SYNC.md` § 1): off, a private server, or the public server (coming soon). With a private

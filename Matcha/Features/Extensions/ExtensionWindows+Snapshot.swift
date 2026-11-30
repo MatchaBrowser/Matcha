@@ -1,5 +1,9 @@
 import AppKit
 import Foundation
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 
 /// Reading of the state of the windows and tabs (task 6.3), under tracking by the Observation framework.
 extension ExtensionWindows {

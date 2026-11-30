@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Shortcut of a menu command in Settings > Shortcuts: a click, then the new shortcut (`ShortcutRecorder`); the arrow

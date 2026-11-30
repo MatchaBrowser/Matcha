@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Context menu of a tab in the sidebar (or of a segment of a split's row).
@@ -117,7 +121,7 @@ struct TabContextMenu: View {
     /// With the window's “URL Copied” confirmation, like ⇧⌘C.
     private func copyLink(_ url: URL) {
         if let windowModel {
-            windowModel.copyLink(url)
+            windowModel.copyLink(url, to: .system)
         } else {
             Clipboard.system.copy(url)
         }

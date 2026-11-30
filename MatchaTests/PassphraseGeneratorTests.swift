@@ -1,12 +1,16 @@
 import Foundation
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import Testing
 
 /// Random passphrases (`VAULT.md` § 9.7): the EFF list shipped and checked, the number of words, the separator, the
 /// capitals and the digit, and the strength in bits.
 struct PassphraseGeneratorTests {
     private func wordlist() throws -> PassphraseWordlist {
-        try PassphraseWordlist.bundled(in: .main)
+        try PassphraseWordlist.bundled(in: MatchaCoreResources.bundle)
     }
 
     /// Lines of the list's format for `words`, the dice counted from 11111.

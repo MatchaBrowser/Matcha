@@ -1,4 +1,8 @@
 import AppKit
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// An SSH key in the editor (`VAULT.md` § 9.4): generated here, or imported from a file or from pasted text (with its

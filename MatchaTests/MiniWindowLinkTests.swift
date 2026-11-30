@@ -1,5 +1,9 @@
 import Foundation
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftData
 import Testing
 import WebKit
@@ -41,8 +45,8 @@ struct MiniWindowLinkTests {
 
     @Test func `pages of mini windows get the shared coordinator`() async throws {
         let mini = try await openPage("page")
-        #expect(mini.tab.loadedWebView.navigationDelegate === manager.coordinator)
-        #expect(mini.tab.loadedWebView.uiDelegate === manager.coordinator)
+        #expect(mini.tab.loadedWebView.pageEvents === manager.coordinator)
+        #expect(mini.tab.loadedWebView.pageEvents === manager.coordinator)
     }
 
     @Test func `target blank opens another mini window in the same profile`() async throws {

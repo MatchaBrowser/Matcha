@@ -1,5 +1,9 @@
 import AppKit
 import Foundation
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 
 /// Settings > Extensions, extensions offered by your other Macs (task 7.4, `SYNC.md` § 2.5): never installed without
 /// going through the permissions screen.

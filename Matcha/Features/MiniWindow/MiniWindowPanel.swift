@@ -1,4 +1,8 @@
 import AppKit
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 
 /// Window of a mini window: a floating panel (above Matcha's windows while the app is active, see
 /// `MiniWindowLevels`), invisible title bar: the SwiftUI toolbar replaces it, with its own close button. Never

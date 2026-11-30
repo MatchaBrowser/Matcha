@@ -1,4 +1,8 @@
 import AppKit
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Row of a pinned or today tab: icon, title, speaker while the page plays sound (task 5.10), close button on

@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Address bar of a sign-in window (task 5.8), read-only: the page's site and, for a site, whether the connection

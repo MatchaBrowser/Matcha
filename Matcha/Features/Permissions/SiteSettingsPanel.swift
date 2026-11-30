@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Site settings panel of the displayed tab (task 5.2): below the address pill of the sidebar, or at the top of the

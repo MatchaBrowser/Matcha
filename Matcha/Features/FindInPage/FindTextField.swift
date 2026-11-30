@@ -1,4 +1,8 @@
 import AppKit
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Field of the find-in-page bar (`NSTextField`, like the command bar, without correction or replacements): each

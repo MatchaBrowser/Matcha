@@ -1,5 +1,9 @@
 import Foundation
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import Testing
 
 /// The account flows of `SyncService` (`SYNC.md` § 3.4 to § 3.7, review TS8), between two Macs and a fake server:

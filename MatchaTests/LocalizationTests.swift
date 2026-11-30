@@ -1,4 +1,9 @@
 import Foundation
+@testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import Testing
 
 /// Languages shipped in Matcha.app. Compiling the catalogs puts a `<language>.lproj` folder there per

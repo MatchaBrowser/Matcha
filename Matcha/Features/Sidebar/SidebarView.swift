@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Sidebar, from top to bottom: navigation, address (zoom badge, site settings button), extension buttons, site

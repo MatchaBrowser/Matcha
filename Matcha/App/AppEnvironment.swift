@@ -1,4 +1,8 @@
 import Foundation
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import WebKit
 
 /// The app's composition root (audit C2): the shared services, made once in `MatchaApp.init` and handed to whoever
@@ -13,6 +17,11 @@ final class AppEnvironment {
     let extensions: ExtensionManager
     /// Configuration of every page: source viewer and extensions.
     let pages: WebConfigurationFactory
+    /// The engine of the pages: WebKit, through its configurations (`pages`) and data stores.
+    var engine: any BrowserEngine {
+        pages
+    }
+
     /// Dialogs and panels of the pages.
     let pageDialogs = SystemPageDialogs()
 
@@ -41,8 +50,11 @@ final class AppEnvironment {
     let pageNotifications = PageNotificationCenter(system: UserNotificationsBridge())
     /// Languages of the pages' translation (task 9.3).
     let translationLanguages = TranslationLanguages(defaults: .standard)
+    /// The Mac's app notifications, relayed to the services under the app's names (`AppLifecycle`).
+    let lifecycle = AppLifecycleRelay()
 
     init() {
+        lifecycle.start()
         let extensions = Self.makeExtensionManager()
         self.extensions = extensions
         extensionWindows = ExtensionWindows(sink: extensions.controller)
@@ -51,6 +63,7 @@ final class AppEnvironment {
         extensions.permissionPrompter = ExtensionPermissionAlert()
         extensionSync = Self.makeExtensionSync(manager: extensions)
         sync = SyncService(defaults: .standard, extensions: extensionSync, otherMacs: otherMacs, directory: Self.syncDirectory)
+        sync.platformDevice = .mac
         pages = WebConfigurationFactory { extensions.attach(to: $0) }
         connectVault()
     }
@@ -108,12 +121,13 @@ final class AppEnvironment {
     /// What each browser session gets: these services, the system's dialogs and its own sign-in windows.
     var sessionServices: SessionServices {
         SessionServices(
-            pages: pages,
+            engine: engine,
             favicons: favicons,
             downloads: downloads,
             contentBlocker: contentBlocker,
             dialogs: pageDialogs,
             notifications: pageNotifications,
+            externalApps: .system,
             otherMacs: otherMacs,
             translationLanguages: translationLanguages,
             makePopupWindows: { PopupWindowManager(settings: $0) },

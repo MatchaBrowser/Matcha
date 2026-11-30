@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Header of a window of its own tabs (a detached tab, Arc's “This Window”): its title, and “Move to…”, which gives its

@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Bar across the top of the window when the hidden sidebar is reduced to icons (`CompactSidebar`): room for the

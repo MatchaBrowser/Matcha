@@ -1,5 +1,9 @@
 import Foundation
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import Testing
 
 /// First sync of a Mac (task 7.4, `SYNC.md` § 5): send everything, take the synced data, merge, replace on one side or

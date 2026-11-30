@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// “From Your Other Macs” (`SYNC.md` § 2.5): the extensions installed on your other Macs and not on this one, and the

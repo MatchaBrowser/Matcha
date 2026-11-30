@@ -1,4 +1,8 @@
 import AppKit
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Animations that follow “Reduce motion” (System Settings > Accessibility > Display, audit H3): what slides, grows or

@@ -1,4 +1,8 @@
 import AppKit
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Settings > General, default browser (tasks 8.2 and 8.3): status and “Make Default…”, then where links clicked in

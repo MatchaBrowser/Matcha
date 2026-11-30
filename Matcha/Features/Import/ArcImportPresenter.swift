@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Arc import preview and unreadable-file alert, attached to the window (task 7.1). Once the import is done,

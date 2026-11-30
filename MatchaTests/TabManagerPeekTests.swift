@@ -1,5 +1,9 @@
 import Foundation
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import Testing
 import WebKit
 
@@ -35,7 +39,7 @@ struct TabManagerPeekTests {
         let webView = try #require(peek.tab.webView)
         #expect(manager.tab(for: webView) == nil)
         #expect(manager.tabOrPeek(for: webView) === peek.tab)
-        #expect(manager.isPeek(webView))
+        #expect(manager.isPeek(peek.tab))
         #expect(peek.tab.openerID == source.id)
         #expect(peek.sourceTabID == source.id)
         // Same profile: same data store, same schemes.
@@ -163,11 +167,11 @@ struct TabManagerPeekTests {
     @Test func `insertion anchor of Peek is its source`() async throws {
         let source = try await openSource()
         let peek = try await openPeek(from: source)
-        let stray = WKWebView(frame: .zero, configuration: TestPages.configuration())
-        #expect(try manager.insertionAnchor(for: #require(peek.tab.webView)) === source)
-        #expect(manager.insertionAnchor(for: source.loadedWebView) === source)
+        let stray = BrowserTab(configuration: TestPages.configuration())
+        #expect(manager.insertionAnchor(for: peek.tab) === source)
+        #expect(manager.insertionAnchor(for: source) === source)
         #expect(manager.insertionAnchor(for: stray) == nil)
-        #expect(manager.tabOrPeek(for: stray) == nil)
+        #expect(manager.tabOrPeek(for: stray.loadedWebView) == nil)
     }
 
     // MARK: Split view

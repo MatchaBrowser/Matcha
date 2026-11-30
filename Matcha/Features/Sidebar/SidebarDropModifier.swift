@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Accepts a dragged tab, split or folder and puts it at `destination` (`SidebarDropAction`).

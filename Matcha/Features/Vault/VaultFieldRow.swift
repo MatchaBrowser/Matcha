@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// A field of an item: its label, its value, a button that copies it; a secret is masked until shown, and copied as a

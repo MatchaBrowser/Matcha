@@ -8,6 +8,9 @@
 
 /* Begin PBXBuildFile section */
 		000000000000000150000000 /* KeyboardShortcuts in Frameworks */ = {isa = PBXBuildFile; productRef = 000000000000000160000000 /* KeyboardShortcuts */; };
+		0F1CB93A30BD9EE000FC68AA /* MatchaKit in Frameworks */ = {isa = PBXBuildFile; productRef = 0F1CB93930BD9EE000FC68AA /* MatchaKit */; };
+		0F1CB93B30BD9EE000FC68AA /* MatchaKit in Embed Frameworks */ = {isa = PBXBuildFile; productRef = 0F1CB93930BD9EE000FC68AA /* MatchaKit */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
+		0F1CB93D30BD9EFF00FC68AA /* MatchaKit in Frameworks */ = {isa = PBXBuildFile; productRef = 0F1CB93C30BD9EFF00FC68AA /* MatchaKit */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -26,6 +29,26 @@
 			remoteInfo = Matcha;
 		};
 /* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		0F1CB92130BD9C9800FC68AA /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			dstPath = "";
+			dstSubfolder = Frameworks;
+			files = (
+				0F1CB93B30BD9EE000FC68AA /* MatchaKit in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
+		};
+		0F1CB93530BD9CC500FC68AA /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			dstPath = "";
+			dstSubfolder = Frameworks;
+			files = (
+			);
+			name = "Embed Frameworks";
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		000000000000000000000120 /* Matcha.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Matcha.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -61,6 +84,7 @@
 			isa = PBXFrameworksBuildPhase;
 			files = (
 				000000000000000150000000 /* KeyboardShortcuts in Frameworks */,
+				0F1CB93A30BD9EE000FC68AA /* MatchaKit in Frameworks */,
 			);
 		};
 		0FB2736030828C8F00AE21C6 /* Frameworks */ = {
@@ -71,6 +95,7 @@
 		0FB2737A30828FE600AE21C6 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			files = (
+				0F1CB93D30BD9EFF00FC68AA /* MatchaKit in Frameworks */,
 			);
 		};
 /* End PBXFrameworksBuildPhase section */
@@ -83,6 +108,7 @@
 				0FB2736430828C8F00AE21C6 /* MatchaUITests */,
 				0FB2737130828CDA00AE21C6 /* MatchaTests */,
 				0FB2737E30828FE600AE21C6 /* MatchaTests */,
+				0F1CB92530BD9CC500FC68AA /* Frameworks */,
 				000000000000000000000020 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -97,6 +123,13 @@
 			name = Products;
 			sourceTree = "<group>";
 		};
+		0F1CB92530BD9CC500FC68AA /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -108,6 +141,7 @@
 				000000000000000130000000 /* Frameworks */,
 				000000000000000140000000 /* Resources */,
 				0F05DA2C308C213B00A44BF5 /* Build Commit */,
+				0F1CB92130BD9C9800FC68AA /* Embed Frameworks */,
 			);
 			buildRules = (
 			);
@@ -117,6 +151,7 @@
 			name = Matcha;
 			packageProductDependencies = (
 				000000000000000160000000 /* KeyboardShortcuts */,
+				0F1CB93930BD9EE000FC68AA /* MatchaKit */,
 			);
 			productName = MyApp;
 			productReference = 000000000000000000000120 /* Matcha.app */;
@@ -150,6 +185,7 @@
 				0FB2737930828FE600AE21C6 /* Sources */,
 				0FB2737A30828FE600AE21C6 /* Frameworks */,
 				0FB2737B30828FE600AE21C6 /* Resources */,
+				0F1CB93530BD9CC500FC68AA /* Embed Frameworks */,
 			);
 			buildRules = (
 			);
@@ -160,6 +196,9 @@
 				0FB2737E30828FE600AE21C6 /* MatchaTests */,
 			);
 			name = MatchaTests;
+			packageProductDependencies = (
+				0F1CB93C30BD9EFF00FC68AA /* MatchaKit */,
+			);
 			productName = MatchaTests;
 			productReference = 0FB2737D30828FE600AE21C6 /* MatchaTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
@@ -202,6 +241,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				000000000000000000000030 /* XCRemoteSwiftPackageReference "KeyboardShortcuts" */,
+				0F1CB91730BD9C4C00FC68AA /* XCLocalSwiftPackageReference "Packages/MatchaCore" */,
 			);
 			preferredProjectObjectVersion = 90;
 			productRefGroup = 000000000000000000000020 /* Products */;
@@ -666,6 +706,13 @@
 		};
 /* End XCConfigurationList section */
 
+/* Begin XCLocalSwiftPackageReference section */
+		0F1CB91730BD9C4C00FC68AA /* XCLocalSwiftPackageReference "Packages/MatchaCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/MatchaCore;
+		};
+/* End XCLocalSwiftPackageReference section */
+
 /* Begin XCRemoteSwiftPackageReference section */
 		000000000000000000000030 /* XCRemoteSwiftPackageReference "KeyboardShortcuts" */ = {
 			isa = XCRemoteSwiftPackageReference;
@@ -682,6 +729,16 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 000000000000000000000030 /* XCRemoteSwiftPackageReference "KeyboardShortcuts" */;
 			productName = KeyboardShortcuts;
+		};
+		0F1CB93930BD9EE000FC68AA /* MatchaKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 0F1CB91730BD9C4C00FC68AA /* XCLocalSwiftPackageReference "Packages/MatchaCore" */;
+			productName = MatchaKit;
+		};
+		0F1CB93C30BD9EFF00FC68AA /* MatchaKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 0F1CB91730BD9C4C00FC68AA /* XCLocalSwiftPackageReference "Packages/MatchaCore" */;
+			productName = MatchaKit;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

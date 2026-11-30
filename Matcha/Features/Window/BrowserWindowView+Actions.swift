@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// What the browser window does for its menus, its command bar and its buttons (audit C3: the view keeps its layout,
@@ -45,7 +49,7 @@ extension BrowserWindowView {
             toggleNotesPanel: model.notesPanel.isAvailable ? { withMotion(.easeInOut(duration: 0.2)) { model.notesPanel.toggle() } } : nil,
             isNotesPanelShown: model.notesPanel.isOpen,
             // `hasURL` and not `url`: the window is not recomputed on each address change.
-            copyURL: model.frontTab?.hasURL == true ? { model.copySelectedTabURL() } : nil,
+            copyURL: model.frontTab?.hasURL == true ? { model.copySelectedTabURL(to: .system) } : nil,
             goHome: homeURL.map { url in { goHome(to: url) } },
             spaceID: session.isPrivate ? nil : model.space.id,
             spaceNames: session.spaces.map(\.record.name),

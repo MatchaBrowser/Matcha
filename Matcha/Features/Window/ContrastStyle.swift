@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Translucent lines and fills of the interface, stronger with “Increase contrast” (System Settings > Accessibility >

@@ -1,6 +1,10 @@
 import CoreServices
 import Foundation
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import Testing
 
 /// The alert before quitting (audit R7): never when the Mac logs out, restarts or shuts down.

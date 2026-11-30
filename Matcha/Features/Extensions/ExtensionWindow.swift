@@ -1,4 +1,8 @@
 import AppKit
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import WebKit
 
 /// A window as extensions see it (task 6.3): `WKWebExtensionWindow` adapter of a browser window, a mini window or a

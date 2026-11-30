@@ -1,4 +1,8 @@
 import AppKit
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 
 /// App delegate: links opened by other apps, confirmation before quitting, Edit > Find on the pages.
 final class AppDelegate: NSObject, NSApplicationDelegate {

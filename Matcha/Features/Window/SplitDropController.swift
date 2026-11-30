@@ -1,5 +1,9 @@
 import AppKit
 import Foundation
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 
 /// Drop on the card's pages: a tab dragged from the sidebar and dropped on the left or right edge of a pane joins the
 /// split on that side. During hovering, only what is displayed counts; the dragged item is read only on drop. The card

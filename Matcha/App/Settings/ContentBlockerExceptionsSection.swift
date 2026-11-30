@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Settings > Privacy: the sites where the blocker is turned off (task 6.2), each with a button to turn it back on

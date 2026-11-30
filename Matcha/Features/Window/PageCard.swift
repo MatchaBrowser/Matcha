@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Rounded-corner card of a pane: the tab's page, with the address bar above if the settings place it there (and

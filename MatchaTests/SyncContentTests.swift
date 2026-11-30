@@ -1,6 +1,10 @@
 import CryptoKit
 import Foundation
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import Testing
 
 /// Content of a synced record (task 7.4, `SYNC.md` § 2.2): JSON format, dates, conflict rule, identifiers derived from

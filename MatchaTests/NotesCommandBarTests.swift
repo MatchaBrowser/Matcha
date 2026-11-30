@@ -1,6 +1,10 @@
 import AppKit
 import Foundation
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import Testing
 
 /// Notes in the command bar (task 12.7): found by their title or their text, ranked and opened in a tab; the actions

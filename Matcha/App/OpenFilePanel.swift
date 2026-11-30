@@ -1,4 +1,8 @@
 import AppKit
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import UniformTypeIdentifiers
 
 /// File > Open File… (⌘O, audit H1): the system's open panel, as a sheet on the active window, for the files a page

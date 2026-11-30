@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Site settings button (task 5.2), to the right of the address pill: visible when the displayed page is a website

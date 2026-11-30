@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Settings > Sync, signed in (task 7.9): the account and its server, the state of sync (“Synced 2 minutes ago”,

@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Icon of a site: its own, otherwise a pill with the domain's initial, otherwise a globe.

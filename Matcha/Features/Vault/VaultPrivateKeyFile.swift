@@ -1,4 +1,8 @@
 import AppKit
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 
 /// “Save the Private Key…” of an SSH key (`VAULT.md` § 9.4): a file that only its owner can read (0600), as `ssh`
 /// requires.

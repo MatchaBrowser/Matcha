@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Confirmation before deleting a Space that has tabs (audit H2): its pinned and Today tabs close with it, for good;

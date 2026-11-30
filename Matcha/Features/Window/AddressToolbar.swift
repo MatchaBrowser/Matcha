@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Full-width address bar at the top of a card: navigation and Home buttons, the address of this card's tab, its zoom

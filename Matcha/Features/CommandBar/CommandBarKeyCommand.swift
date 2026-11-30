@@ -1,4 +1,8 @@
 import Foundation
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 
 /// Bar commands read from the selectors the field editor forwards (`control(_:textView:doCommandBy:)`), after the
 /// input method. ⌃P and ⌃N arrive as `moveUp:` and `moveDown:`.

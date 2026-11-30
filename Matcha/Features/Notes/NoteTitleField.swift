@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Title of a note, changed in place: saved on Return or when the field loses focus, not at each keystroke (a new title

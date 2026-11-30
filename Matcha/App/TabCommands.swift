@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Tabs menu (task 4.8), after the Spaces menu as in Arc: ⌃⇥ and ⌃⇧⇥ cycle through the tabs in sidebar order,

@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Private browser window: its own session, in memory, forgotten when the window closes. Its finished downloads stay

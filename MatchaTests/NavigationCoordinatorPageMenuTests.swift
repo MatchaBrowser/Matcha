@@ -1,5 +1,9 @@
 import Foundation
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import Testing
 import WebKit
 
@@ -195,7 +199,7 @@ struct NavigationCoordinatorPageMenuTests {
         ))
         #expect(page.displayedURL == failed)
 
-        manager.coordinator.pageMenu(perform: .goBack, in: page.loadedWebView)
+        manager.coordinator.pageMenu(perform: .goBack, in: page.makePageIfNeeded())
         #expect(page.loadFailure.error == nil)
         #expect(page.displayedURL == TestPages.url("ouvrant"))
     }
@@ -219,11 +223,11 @@ struct NavigationCoordinatorPageMenuTests {
 
     @Test func `the menu offers Peek in tabs only`() async throws {
         let (page, other) = try await openPage()
-        #expect(manager.coordinator.pageMenuOffersPeek(in: page.loadedWebView))
-        #expect(manager.coordinator.pageMenuOffersPeek(in: other.loadedWebView))
+        #expect(manager.coordinator.pageMenuOffersPeek(in: page.makePageIfNeeded()))
+        #expect(manager.coordinator.pageMenuOffersPeek(in: other.makePageIfNeeded()))
 
         let peek = try #require(manager.openPeek(TestPages.url("cible"), from: page))
-        #expect(!manager.coordinator.pageMenuOffersPeek(in: peek.tab.loadedWebView))
-        #expect(!manager.coordinator.pageMenuOffersPeek(in: WKWebView()))
+        #expect(!manager.coordinator.pageMenuOffersPeek(in: peek.tab.makePageIfNeeded()))
+        #expect(!manager.coordinator.pageMenuOffersPeek(in: BrowserWebView(frame: .zero, configuration: TestPages.configuration())))
     }
 }

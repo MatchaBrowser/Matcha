@@ -1,4 +1,8 @@
 import AppKit
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 
 /// Click on a website's notification (`PageNotificationCenter`): its page comes back to the front, in its mini window,
 /// its window of its own tabs or the main window on its Space (reopened if needed). A page that is in none of them

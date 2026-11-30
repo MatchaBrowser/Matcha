@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Invisible handle placed on the right edge of the sidebar: dragging it changes its width. VoiceOver reads the width

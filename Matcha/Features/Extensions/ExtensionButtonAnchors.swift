@@ -1,4 +1,8 @@
 import AppKit
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 
 /// Displayed extension buttons (task 6.5), to anchor an action's popover below its own: one view per button, with the
 /// extension and the tab it targets. The views are not retained.

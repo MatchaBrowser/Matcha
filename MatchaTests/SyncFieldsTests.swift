@@ -1,5 +1,9 @@
 import Foundation
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import Testing
 
 /// Fields of synced records (task 7.4, `SYNC.md` § 2.1, § 2.5 and § 2.6): JSON round trip, unknown values ignored.

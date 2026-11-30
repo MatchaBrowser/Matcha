@@ -1,6 +1,10 @@
 import AppKit
 import Foundation
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import Testing
 
 /// Which browsing window acts for the app: questions of sync (review ON23), reopening from a mini window (review ON24),

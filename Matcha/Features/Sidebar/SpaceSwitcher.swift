@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Footer of the sidebar: one icon per Space, and the account's circle, whose menu creates a Space. A click displays
@@ -86,9 +90,9 @@ struct SpaceSwitcher: View {
     /// In Debug, the icon in its saved form (“symbol:star.fill”, “emoji:🌿”), for the UI tests.
     private func iconSummary(of space: SpaceSession) -> Text {
         #if DEBUG
-            return Text(verbatim: space.icon.storedValue ?? "")
+            Text(verbatim: space.icon.storedValue ?? "")
         #else
-            return Text(verbatim: "")
+            Text(verbatim: "")
         #endif
     }
 

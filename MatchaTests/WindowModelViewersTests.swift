@@ -1,5 +1,9 @@
 import Foundation
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import Testing
 import WebKit
 
@@ -123,7 +127,7 @@ struct WindowModelViewersTests {
         second.activate()
         #expect(second.selectedTab == nil)
         let webView = try #require(tab.webView)
-        _ = tabManager.openWindow(configuration: webView.configuration, from: webView, inBackground: true)
+        _ = tabManager.openWindow(configuration: webView.configuration, from: tab, inBackground: true)
         #expect(second.selectedTab == nil)
         #expect(first.selectedTab === tab)
         #expect(tabManager.todayTabs.count == 2)

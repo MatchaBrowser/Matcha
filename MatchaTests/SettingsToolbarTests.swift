@@ -1,5 +1,9 @@
 import AppKit
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import Testing
 
 /// The settings' toolbar shows all its tabs, in each language: a tab that doesn't fit goes into an overflow menu (»)

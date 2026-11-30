@@ -1,7 +1,9 @@
+import MatchaCore
 import SwiftUI
 
-extension SyncRecoveryKit: Identifiable {
-    var id: String {
+/// Shown in a sheet (`.sheet(item:)`); the core's type, conforming here only.
+extension SyncRecoveryKit: @retroactive Identifiable {
+    public var id: String {
         recoveryKey
     }
 }

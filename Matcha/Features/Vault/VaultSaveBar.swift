@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// The native bar that offers to save, or update, the login a form just sent (`VAULT.md` § 8.4); never in a private

@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// In place of a page shown by another window (a web view is only in one window at a time): a button takes it back.

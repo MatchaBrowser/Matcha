@@ -1,4 +1,8 @@
 import AppKit
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// A tab dragged out of the app's windows and dropped there opens in a window of its own, its top left corner under the

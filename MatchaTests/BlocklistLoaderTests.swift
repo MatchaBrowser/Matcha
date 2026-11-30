@@ -1,5 +1,9 @@
 import Foundation
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import Testing
 import WebKit
 
@@ -14,6 +18,18 @@ final class FakeRuleListStore: ContentRuleListStoring {
 
     init(lists: [String: String] = [:]) {
         self.lists = lists
+    }
+
+    var format: ContentRuleFormat {
+        .webKitJSON
+    }
+
+    func isTooManyRules(_ error: any Error) -> Bool {
+        ContentRuleListError.isTooManyRules(error)
+    }
+
+    func failureMessage(of error: any Error) -> String {
+        ContentRuleListError.message(of: error)
     }
 
     func lookUp(_ identifier: String) async -> String? {

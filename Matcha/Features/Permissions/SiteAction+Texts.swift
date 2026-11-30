@@ -1,4 +1,8 @@
 import AppKit
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 
 /// Texts and icons of what websites may do without asking (Settings > Privacy, site settings).
 extension SiteAction {

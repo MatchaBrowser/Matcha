@@ -1,5 +1,9 @@
 import Foundation
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import Testing
 
 /// Translation of a page's blocks (task 9.1): the method of the Mac, batches, fallback of the rich-text method to the

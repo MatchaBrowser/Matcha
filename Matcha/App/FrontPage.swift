@@ -1,4 +1,8 @@
 import Foundation
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 
 /// Page targeted by the page commands: find (⌘F, ⌘G, ⇧⌘G; task 5.3), printing, PDF export and zoom (⌘P, ⌘+, ⌘-,
 /// ⌘0; task 5.4). It is the active mini window's page, otherwise the front page of the active browsing window (the

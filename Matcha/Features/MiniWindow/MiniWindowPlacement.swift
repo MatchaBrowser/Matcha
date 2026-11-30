@@ -1,5 +1,9 @@
 import CoreGraphics
 import Foundation
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 
 /// Size and position of a new mini window (AppKit screen coordinates, origin at the bottom left), with no
 /// dependency on the interface.

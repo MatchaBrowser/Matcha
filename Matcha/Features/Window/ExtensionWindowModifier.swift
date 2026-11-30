@@ -1,4 +1,8 @@
 import AppKit
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Reports the browser window (main or private) to extensions (task 6.3): when it appears, when its `NSWindow`

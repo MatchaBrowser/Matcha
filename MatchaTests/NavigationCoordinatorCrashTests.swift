@@ -1,5 +1,9 @@
 import Foundation
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import Testing
 import WebKit
 
@@ -43,8 +47,8 @@ struct NavigationCoordinatorCrashTests {
         try await waitUntil { pages.count(name) == count && !tab.crash.isRecovering && !tab.isLoading }
     }
 
-    @Test func `the coordinator handles content process terminations`() {
-        #expect(manager.coordinator.responds(to: #selector(WKNavigationDelegate.webViewWebContentProcessDidTerminate(_:))))
+    @Test func `the page bridge hands content process terminations to the coordinator`() {
+        #expect(WebKitPageBridge().responds(to: #selector(WKNavigationDelegate.webViewWebContentProcessDidTerminate(_:))))
     }
 
     @Test func `a visible tab reloads at once in the same web view`() async throws {
@@ -116,7 +120,7 @@ struct NavigationCoordinatorCrashTests {
             [.camera],
             origin: TestOrigins.meet,
             frameOrigin: TestOrigins.meet,
-            in: #require(tab.webView),
+            in: #require(tab.webPage),
             response: recorder.response(),
         )
         #expect(tab.permissionPrompts.current != nil)

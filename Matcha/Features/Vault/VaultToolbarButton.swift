@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// The vault's button, first in the row of the extensions' buttons (`ExtensionButtonsRow`): opens the vault's window,

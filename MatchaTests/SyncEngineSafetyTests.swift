@@ -1,5 +1,9 @@
 import Foundation
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import Testing
 
 /// What the engine protects against (`SYNC.md` § 2.3 and § 5, audit S2, S4, S6): a server that replays or forgets, a

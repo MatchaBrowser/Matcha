@@ -1,4 +1,8 @@
 import AppKit
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Emoji of a folder or Space icon: a field that accepts only an emoji (the last one typed or chosen replaces the

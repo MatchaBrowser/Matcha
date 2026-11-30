@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Window > Vault and Window > Lock the Vault (`VAULT.md` § 7.3), absent while the vault is turned off on this Mac.

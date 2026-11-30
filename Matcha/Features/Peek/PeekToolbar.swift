@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Floating bar above the peek: site and zoom of its page on the left, “Open as Tab” and × on the right.

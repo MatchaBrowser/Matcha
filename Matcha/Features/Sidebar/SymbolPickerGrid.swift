@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Grid of SF Symbols to choose from, at the available width: the chosen symbol is circled, each has its name as a

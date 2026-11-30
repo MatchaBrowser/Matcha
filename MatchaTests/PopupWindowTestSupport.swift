@@ -1,5 +1,9 @@
 import Foundation
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import WebKit
 
 /// Size requested by a page (`window.open(url, name, "width=…,height=…")`), as WebKit passes it to the delegate.

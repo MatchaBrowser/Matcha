@@ -1,4 +1,8 @@
 import Foundation
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 
 /// Two local pages (`file:`) written by the test in a folder of its own, erased with it (review TS5): no test depends
 /// on a file shipped with macOS (`/usr/share/doc`), which would skip it without failing if it were gone. Held by the

@@ -1,4 +1,8 @@
 import KeyboardShortcuts
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Settings > Shortcuts: the shortcut of each menu command, which the user changes or removes (`MenuShortcutStore`),

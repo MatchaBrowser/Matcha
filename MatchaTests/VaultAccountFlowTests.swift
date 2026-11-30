@@ -1,6 +1,10 @@
 import CryptoKit
 import Foundation
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import Testing
 
 /// The keys of the vault in the account flows (`VAULT.md` § 2.2): drawn with the account, wrapped again with every new

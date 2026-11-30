@@ -1,4 +1,8 @@
 import AppKit
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// History list, by day, with the search (in the toolbar), the rows' menu, deletion (⌫ key, Edit > Delete menu)

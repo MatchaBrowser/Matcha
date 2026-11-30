@@ -1,4 +1,8 @@
 import AppKit
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import WebKit
 
 /// What owns a tab seen by extensions (task 6.3): what is needed to act on it (activate it, close it, pin it, set its

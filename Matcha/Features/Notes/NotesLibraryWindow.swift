@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Notes library window (task 12.4, View > Show All Notes): the notes of the profile of the Space shown by the main
@@ -21,7 +25,10 @@ private struct NotesLibraryContent: View {
     init(session: BrowserSession, miniWindows: MiniWindowManager) {
         self.session = session
         self.miniWindows = miniWindows
-        _model = State(initialValue: NotesLibraryModel(store: session.notes, profileID: miniWindows.historyProfile?.id))
+        let engine = session.services.engine
+        _model = State(initialValue: NotesLibraryModel(store: session.notes, profileID: miniWindows.historyProfile?.id) {
+            NoteEditor(store: $0, engine: engine)
+        })
     }
 
     /// Name of the profile shown when there are several: the window's subtitle.

@@ -1,5 +1,9 @@
 import Foundation
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import Testing
 
 /// Cost of a sync cycle (review SY13): the JSON of an unchanged record is reused, and an unchanged state is not

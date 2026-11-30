@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// The vault's window (Window > Vault, `VAULT.md` § 7 and § 9): locked, it asks for the password or Touch ID; open, it

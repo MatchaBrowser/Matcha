@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Arc import preview (task 7.1): the Spaces and what they contain, the favorites, what will be left out, the profile

@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Content of one level of the pinned items: tabs, splits (one row each) and folders, with the content of the

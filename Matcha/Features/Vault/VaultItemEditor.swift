@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// The form of an item being created or changed: its title, the fields of its category, its addresses, tags, notes and

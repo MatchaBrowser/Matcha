@@ -1,6 +1,8 @@
 # Produits de compilation
 build/
 DerivedData/
+Packages/MatchaCore/.build/
+Packages/MatchaCore/.swiftpm/
 
 # Données propres à l'utilisateur dans Xcode
 xcuserdata/

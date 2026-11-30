@@ -1,6 +1,9 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import OSLog
 import SwiftUI
-import WebKit
 
 /// Privacy settings: clear cookies and site data, what a local page received from another app may read (review WB11),
 /// permission decisions remembered per site, ad and tracker blocker (setting, lists, exceptions, credits; task 6.2,
@@ -77,9 +80,9 @@ struct PrivacySettingsView: View {
 
     private func clearWebsiteData() async {
         isClearing = true
-        // All profiles: each one has its own data store.
-        for store in session.allDataStores() {
-            await store.removeData(ofTypes: WKWebsiteDataStore.allWebsiteDataTypes(), modifiedSince: .distantPast)
+        // All profiles: each one has its own website data.
+        for profile in session.allEngineProfiles() {
+            await profile.removeAllData()
         }
         Logger.app.info("Cookies and website data cleared")
         isClearing = false

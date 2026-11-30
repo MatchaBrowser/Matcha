@@ -1,4 +1,8 @@
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import Testing
 
 /// A double click at the top of the window does what System Settings asks.

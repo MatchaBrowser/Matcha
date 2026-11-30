@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Address pill: the domain of the displayed tab (or of the pane, in the bar above the page). A click (or ⌘L)

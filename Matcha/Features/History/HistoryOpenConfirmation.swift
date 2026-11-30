@@ -1,4 +1,8 @@
 import AppKit
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 
 /// Opening many rows of the history at once (⌘A then Return) asks first: beyond `maximumWithoutAsking` pages, an alert
 /// on the history window (review IU14).

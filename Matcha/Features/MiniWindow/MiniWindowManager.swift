@@ -1,5 +1,9 @@
 import AppKit
 import KeyboardShortcuts
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import Observation
 import OSLog
 import WebKit

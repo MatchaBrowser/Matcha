@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Grid of the favorites: the tiles share the width, all on one row while they keep `minimumTileWidth`, then in rows

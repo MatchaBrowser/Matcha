@@ -1,4 +1,8 @@
 import Foundation
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import Observation
 
 /// Tab shown by the settings (⌘,), for the duration of the app session: “Manage Extensions…” (an extension's

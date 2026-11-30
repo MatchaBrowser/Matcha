@@ -1,4 +1,8 @@
 import AppKit
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Image of an avatar, made on this Mac (task 7.9): a photo cropped to a centered square and reduced, or an emoji or

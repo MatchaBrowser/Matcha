@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// File > Import From, like Safari's menu: Arc… (task 7.1), disabled outside a browsing window and in a private window;

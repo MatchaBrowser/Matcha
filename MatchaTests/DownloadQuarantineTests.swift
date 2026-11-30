@@ -1,6 +1,10 @@
 import CoreServices
 import Foundation
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import Testing
 
 /// Quarantine properties of downloaded files (task 5.1). The real behavior (attribute set by the sandbox on the

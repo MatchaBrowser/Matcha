@@ -23,6 +23,9 @@ import sys
 ROOT = os.getcwd()
 TARGET = "Matcha"
 INTERMEDIATES = os.path.join(ROOT, "build/Build/Intermediates.noindex", f"{TARGET}.build")
+# The package's targets that have texts, each with its own catalog (task 14.10): built with the app, in the same folder.
+PACKAGE_SOURCES = os.path.join(ROOT, "Packages/MatchaCore/Sources")
+PACKAGE_TARGETS = ["MatchaCore", "MatchaShared", "MatchaEngineWebKit"]
 PRODUCTS = os.path.join(ROOT, "build/Build/Products")
 # Info.plist keys that we translate, and those that Xcode may add to the catalog on its own.
 INFO_PLIST_KEY = re.compile(r"^(NS\w+UsageDescription|CFBundleDisplayName|CFBundleSpokenName|NSHumanReadableCopyright)$")
@@ -63,10 +66,27 @@ def last_build():
     return configuration, os.path.dirname(newest)
 
 
-def extracted_keys(objects):
+def package_objects(configuration, target):
+    """Intermediate folder of the package's `target`, built with the app in `configuration`."""
+    # Xcode names the folder of a package target `<target>-t.build` (`<target>.build` in earlier versions).
+    lists = [
+        path
+        for folder in (f"{target}.build", f"{target}-t.build")
+        for path in glob.glob(
+            os.path.join(
+                ROOT, "build/Build/Intermediates.noindex", "*.build", configuration, folder, f"Objects-normal/*/{target}.SwiftFileList"
+            )
+        )
+    ]
+    if not lists:
+        fail(f"{target} introuvable dans build/ : compile d'abord l'app, qui compile le paquet (commande de CLAUDE.md).")
+    return os.path.dirname(max(lists, key=os.path.getmtime))
+
+
+def extracted_keys(objects, target=TARGET, source_root=os.path.join(ROOT, TARGET)):
     """Keys extracted per table, with their English text (`defaultValue` in the code, otherwise the key),
     for the files of the last build only."""
-    with open(os.path.join(objects, f"{TARGET}.SwiftFileList"), encoding="utf-8") as file:
+    with open(os.path.join(objects, f"{target}.SwiftFileList"), encoding="utf-8") as file:
         sources = {line.strip() for line in file if line.strip()}
     tables, built = {}, {}
     for path in glob.glob(os.path.join(os.path.dirname(objects), "*", "*.stringsdata")):
@@ -91,19 +111,19 @@ def extracted_keys(objects):
     outdated = sorted(
         os.path.relpath(source, ROOT)
         for source in sources
-        if source.startswith(os.path.join(ROOT, TARGET) + os.sep)
+        if source.startswith(source_root + os.sep)
         and os.path.exists(source)
         and os.path.getmtime(source) > built.get(source, 0)
     )
     current = {
         path
-        for path in glob.glob(os.path.join(ROOT, TARGET, "**", "*.swift"), recursive=True)
+        for path in glob.glob(os.path.join(source_root, "**", "*.swift"), recursive=True)
     }
     added = sorted(os.path.relpath(path, ROOT) for path in current - sources)
     removed = sorted(
         os.path.relpath(source, ROOT)
         for source in sources
-        if source.startswith(os.path.join(ROOT, TARGET) + os.sep) and not os.path.exists(source)
+        if source.startswith(source_root + os.sep) and not os.path.exists(source)
     )
     if outdated or added or removed:
         fail("compilation périmée, recompile avant de vérifier : " + ", ".join(outdated + added + removed))
@@ -141,9 +161,9 @@ def placeholders(text):
     return sorted(re.sub(r"^%\d+\$", "%", match) for match in PLACEHOLDER.findall(text.replace("%%", "")))
 
 
-def check_catalog(table, expected, languages, optional=frozenset()):
-    """`expected`: key → English text as built (code or Info.plist)."""
-    path = find_catalog(table)
+def check_catalog(table, expected, languages, optional=frozenset(), path=None):
+    """`expected`: key → English text as built (code or Info.plist); `path`: the catalog, the app's by default."""
+    path = path or find_catalog(table)
     if path is None:
         problems.append(f"{table} : catalogue {table}.xcstrings introuvable (ou en double) sous {TARGET}/")
         return 0
@@ -203,6 +223,13 @@ counts = {"Localizable": check_catalog("Localizable", tables.pop("Localizable", 
 counts["InfoPlist"] = check_catalog("InfoPlist", info_plist_keys(configuration), languages, INFO_PLIST_OPTIONAL)
 for table, keys in sorted(tables.items()):
     counts[table] = check_catalog(table, keys, languages)
+for target in PACKAGE_TARGETS:
+    source_root = os.path.join(PACKAGE_SOURCES, target)
+    target_tables = extracted_keys(package_objects(configuration, target), target, source_root)
+    catalog = os.path.join(source_root, "Resources", "Localizable.xcstrings")
+    counts[target] = check_catalog("Localizable", target_tables.pop("Localizable", {}), languages, path=catalog)
+    for table in sorted(target_tables):
+        problems.append(f"{target} : table {table!r} sans catalogue (le paquet n'a que Localizable)")
 
 if problems:
     for problem in problems:

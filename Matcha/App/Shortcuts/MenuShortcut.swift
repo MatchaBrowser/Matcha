@@ -1,3 +1,8 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
+
 /// Menu commands whose shortcut the user can change (Settings > Shortcuts), with their default shortcut. The others
 /// stay as they are: macOS's standard commands (Edit, Find, Window, Quit…), tabs and Spaces by number (⌘1…, ⌃1…), ⌃⇥.
 /// Pure type.

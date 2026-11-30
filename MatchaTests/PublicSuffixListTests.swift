@@ -1,12 +1,16 @@
 import Foundation
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import Testing
 
 /// The public suffix list shipped in the app (`VAULT.md` § 8.2, R7): the official test cases, the list's format and
 /// its algorithm on small lists, and the ceiling on the file.
 struct PublicSuffixListTests {
     /// Read once: the list has some ten thousand rules.
-    private static let bundled = Result { try PublicSuffixList.bundled(in: .main) }
+    private static let bundled = Result { try PublicSuffixList.bundled(in: MatchaCoreResources.bundle) }
 
     /// The `checkPublicSuffix(input, registrableDomain)` cases of the list's `tests/test_psl.txt`, all of them, checked
     /// against the bundled list (version 2026-11-06, which agrees with every case). Left out: the `null` input (a host
