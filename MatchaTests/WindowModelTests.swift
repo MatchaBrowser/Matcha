@@ -1,6 +1,10 @@
 import AppKit
 import Foundation
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftData
 import SwiftUI
 import Testing
@@ -90,7 +94,7 @@ struct WindowModelTests {
         #expect(second.todayTabs.isEmpty)
         #expect(second.tab(withID: today.id) == nil)
         // Windows opened from the favorite now arrive in the displayed Space.
-        #expect(favorite.webView?.uiDelegate === second.coordinator)
+        #expect(favorite.webView?.pageEvents === second.coordinator)
 
         second.setPlace(second.newTab(), to: .favorite)
         model.selectSpace(at: 0)

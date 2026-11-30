@@ -1,4 +1,8 @@
 import CoreGraphics
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 
 /// Size of a browser window at its first opening (audit H5): 85 % of the screen's free area, at most 1440 × 960
 /// points, at least the window's minimum (700 × 450). Pure type.

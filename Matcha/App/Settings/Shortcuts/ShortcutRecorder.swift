@@ -1,5 +1,9 @@
 import AppKit
 import KeyboardShortcuts
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import Observation
 
 /// Records a menu shortcut in Settings > Shortcuts, one command at a time: the next key press is the new shortcut

@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Header of the notes panel: the note's title, its scope, the other actions (open in a tab, detach from the page,

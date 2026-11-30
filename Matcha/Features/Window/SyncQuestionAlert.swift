@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// The questions sync asks before going on (`SYNC.md` § 5), as an alert of the window: first sync with data on both

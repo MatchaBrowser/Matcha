@@ -1,5 +1,9 @@
 import Foundation
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import Testing
 
 /// The UI tests' launch arguments (audit R6): never the default store, read in Debug builds only.

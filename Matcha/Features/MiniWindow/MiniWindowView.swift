@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Content of a mini window: background in the target Space's colors, minimal toolbar, page in a card, and the

@@ -1,4 +1,8 @@
 import AppKit
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import OSLog
 import WebKit
 
@@ -38,12 +42,12 @@ final class PopupWindowManager: PopupWindowHosting {
         coordinator.tabHost = self
     }
 
-    func window(for webView: WKWebView) -> PopupWindowController? {
-        windows.first { $0.tab.webView === webView }
-    }
-
     func window(for page: BrowserTab) -> PopupWindowController? {
         windows.first { $0.tab === page }
+    }
+
+    func window(for webView: WKWebView) -> PopupWindowController? {
+        windows.first { $0.tab.webView === webView }
     }
 
     /// True if a window opened by `page` is still open: `page` must not be suspended (task 5.6), otherwise
@@ -54,11 +58,11 @@ final class PopupWindowManager: PopupWindowHosting {
 
     // MARK: Opening
 
-    /// Opens a sign-in window and returns its web view, created with `configuration` as is (otherwise
-    /// `window.opener` does not work); WebKit then loads the requested page in it.
-    func open(configuration: WKWebViewConfiguration, features: PopupWindowFeatures, opener: PopupOpener) -> WKWebView {
+    /// Opens a sign-in window and returns its page, created with `configuration` as is (otherwise
+    /// `window.opener` does not work); the engine then loads the requested page in it.
+    func open(configuration: any BrowserPageConfiguration, features: PopupWindowFeatures, opener: PopupOpener) -> any BrowserPage {
         let tab = BrowserTab(configuration: configuration, openerID: opener.page?.id)
-        return show(tab, features: features, opener: opener).tab.makeWebViewIfNeeded()
+        return show(tab, features: features, opener: opener).tab.makePageIfNeeded()
     }
 
     /// Creates the window of `tab`, at the requested size, centered on the originating window, and shows it.
@@ -70,7 +74,7 @@ final class PopupWindowManager: PopupWindowHosting {
         let controller = PopupWindowController(
             tab: tab,
             opener: opener,
-            frame: frame(for: features, opener: opener.window),
+            frame: frame(for: features, opener: opener.window as? NSWindow),
             isPrivate: isPrivate,
             manager: self,
         )
@@ -93,8 +97,8 @@ final class PopupWindowManager: PopupWindowHosting {
     }
 
     /// Profile deleted: the windows that use its data close before the data is erased.
-    func closeWindows(using dataStore: WKWebsiteDataStore) {
-        for controller in windows where controller.tab.configuration.websiteDataStore === dataStore {
+    func closeWindows(using profile: any BrowserProfile) {
+        for controller in windows where controller.tab.pageConfiguration.profile === profile {
             controller.close()
         }
     }
@@ -112,7 +116,7 @@ final class PopupWindowManager: PopupWindowHosting {
 
     /// Above the originating window if it is on screen, in front; the page takes keyboard focus.
     static func presentOnScreen(_ controller: PopupWindowController) {
-        if let parent = controller.opener.window, parent.isVisible, !parent.isMiniaturized {
+        if let parent = controller.opener.window as? NSWindow, parent.isVisible, !parent.isMiniaturized {
             controller.attach(to: parent)
         }
         controller.window.makeKeyAndOrderFront(nil)

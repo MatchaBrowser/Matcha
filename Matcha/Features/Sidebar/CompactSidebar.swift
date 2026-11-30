@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Hidden sidebar reduced to icons (Settings > Appearance, like Chrome's collapsed vertical tabs): favorites and today

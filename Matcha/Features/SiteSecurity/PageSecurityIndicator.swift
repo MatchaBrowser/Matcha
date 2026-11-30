@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Security of a page next to its address (audit W5): a padlock button that shows the certificate of an encrypted

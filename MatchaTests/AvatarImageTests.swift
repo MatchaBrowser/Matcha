@@ -1,5 +1,9 @@
 import AppKit
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import Testing
 
 /// Images of the account's avatar (task 7.9): an emoji or initials drawn on this Mac.

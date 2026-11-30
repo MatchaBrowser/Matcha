@@ -1,4 +1,8 @@
 import AppKit
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Avatar of the sync account in a circle (task 7.9): its image (a photo, or an emoji or initials drawn as an image);

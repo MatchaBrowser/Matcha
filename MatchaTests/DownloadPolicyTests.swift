@@ -1,7 +1,10 @@
 import AppKit
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import Testing
-import WebKit
 
 /// Response displayed or downloaded, and `download` links (task 5.1).
 struct DownloadPolicyTests {
@@ -105,7 +108,7 @@ struct DownloadPolicyTests {
         url: String = "https://example.com/fichier.zip",
         modifiers: NSEvent.ModifierFlags = [],
         button: Int = 1,
-        type: WKNavigationType = .linkActivated,
+        type: NavigationKind = .linkActivated,
         mainFrame: Bool = true,
         handled: Bool = true,
         download: Bool = true,

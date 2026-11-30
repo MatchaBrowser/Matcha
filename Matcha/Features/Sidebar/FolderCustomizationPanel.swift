@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Customization panel of a pinned folder, opened below its row by “Customize…” (it pushes the following rows

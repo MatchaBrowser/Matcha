@@ -1,5 +1,9 @@
 import Foundation
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import Testing
 
 /// Sync engine (task 7.4): two simulated Macs and an in-memory server.

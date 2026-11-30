@@ -159,6 +159,33 @@ shasum -a 256 --check --quiet scripts/note-editor/note-editor.sha256 || {
 }
 echo "✓ éditeur des notes (empreintes de build-note-editor.sh)"
 
+step "Paquet MatchaCore : compilation sans avertissement (Mac, iPhone), tests sans l'app"
+# The core and Shared/ compile without WebKit nor AppKit (task 14.10): for iOS too; their tests run on the fake engine.
+(
+    cd Packages/MatchaCore
+    swift build --build-tests > "../../$LOGS/package.log" 2>&1 || {
+        grep -E "error:" "../../$LOGS/package.log" | sort -u
+        echo "✗ compilation du paquet en échec (journal : $LOGS/package.log)"
+        exit 1
+    }
+    if grep -E "^/[^ ]*: warning: " "../../$LOGS/package.log" | sort -u | grep .; then
+        echo "✗ avertissements dans le paquet (journal : $LOGS/package.log)"
+        exit 1
+    fi
+    xcodebuild -scheme MatchaPortable -destination "generic/platform=iOS" -derivedDataPath ../../build/package-ios \
+        build > "../../$LOGS/package-ios.log" 2>&1 || {
+        grep -E "error:" "../../$LOGS/package-ios.log" | sort -u
+        echo "✗ le cœur ne compile pas pour iOS (journal : $LOGS/package-ios.log)"
+        exit 1
+    }
+    swift test --skip-build > "../../$LOGS/package-tests.log" 2>&1 || {
+        grep -E "✘|error:" "../../$LOGS/package-tests.log" | sort -u | awk 'NR <= 40'
+        echo "✗ tests du paquet en échec (journal : $LOGS/package-tests.log)"
+        exit 1
+    }
+)
+echo "✓ paquet MatchaCore (Mac et iPhone, tests sur le faux moteur)"
+
 step "Tests unitaires"
 # The tests run in Matcha's own container (same app identifier): the temporary files they leave there are emptied
 # first (review TS3), unless Matcha runs (its downloads and installations in progress use them).

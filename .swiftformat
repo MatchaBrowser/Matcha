@@ -4,6 +4,6 @@
 --language-mode 6
 --indent 4
 --max-width 140
---exclude build,DerivedData
+--exclude build,DerivedData,Packages/MatchaCore/.build
 # Same version as the CI (.github/workflows/check.yml): a newer one brings new rules.
 --minversion 0.64.0

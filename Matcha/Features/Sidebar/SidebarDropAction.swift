@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Puts a dragged tab, split or folder at a destination of the sidebar. A folder is accepted only among the pinned

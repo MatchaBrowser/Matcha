@@ -1,5 +1,9 @@
 import Foundation
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import Testing
 import WebKit
 
@@ -129,9 +133,9 @@ struct TabViewerTests {
         let (first, second) = twoWindows()
         let source = manager.newTab()
         manager.activate(second)
-        let webView = try #require(source.webView)
+        _ = try #require(source.webView)
         let configuration = manager.pages.makeConfiguration(websiteDataStore: manager.websiteDataStore)
-        try manager.openLink(#require(URL(string: "about:blank")), configuration: configuration, from: webView, inBackground: false)
+        try manager.openLink(#require(URL(string: "about:blank")), configuration: configuration, from: source, inBackground: false)
         #expect(first.selectedTabID != source.id)
         #expect(second.selectedTabID == nil)
         #expect(manager.activeViewer === second)

@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Objects of the app's composition root (`AppEnvironment`) that views reach but don't observe (audit C2).

@@ -1,4 +1,8 @@
 import AppKit
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// The files of an item (`VAULT.md` § 6): opened from a temporary folder that the lock empties, or saved where the

@@ -1,4 +1,8 @@
 import AppKit
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import OSLog
 
 /// Alert as a sheet on the app's main window: the extension's name, what the requested permissions let it do, the

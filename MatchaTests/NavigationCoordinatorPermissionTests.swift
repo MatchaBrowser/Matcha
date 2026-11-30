@@ -1,5 +1,9 @@
 import Foundation
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import Testing
 import WebKit
 
@@ -47,17 +51,17 @@ struct NavigationCoordinatorPermissionTests {
             kinds,
             origin: origin,
             frameOrigin: frame,
-            in: tab.loadedWebView,
+            in: tab.makePageIfNeeded(),
             response: recorder.response(),
         )
     }
 
-    @Test func `the coordinator answers WebKit media capture requests`() {
+    @Test func `the page bridge answers WebKit media capture requests`() {
         let selector = #selector(WKUIDelegate.webView(_:requestMediaCapturePermissionFor:initiatedByFrame:type:decisionHandler:))
-        #expect(manager.coordinator.responds(to: selector))
-        #expect(NavigationCoordinator.kinds(of: .camera) == [.camera])
-        #expect(NavigationCoordinator.kinds(of: .microphone) == [.microphone])
-        #expect(NavigationCoordinator.kinds(of: .cameraAndMicrophone) == [.camera, .microphone])
+        #expect(WebKitPageBridge().responds(to: selector))
+        #expect(WebKitPageBridge.kinds(of: .camera) == [.camera])
+        #expect(WebKitPageBridge.kinds(of: .microphone) == [.microphone])
+        #expect(WebKitPageBridge.kinds(of: .cameraAndMicrophone) == [.camera, .microphone])
     }
 
     @Test func `saved decisions answer at once, without a banner`() async throws {
@@ -134,7 +138,7 @@ struct NavigationCoordinatorPermissionTests {
             [.camera],
             origin: TestOrigins.meet,
             frameOrigin: nil,
-            in: stray.loadedWebView,
+            in: stray.makePageIfNeeded(),
             response: recorder.response(),
         )
         #expect(recorder.answers == [false])

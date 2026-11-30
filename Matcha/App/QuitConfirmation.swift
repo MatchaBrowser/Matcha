@@ -1,5 +1,9 @@
 import AppKit
 import CoreServices
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 
 /// The alert before quitting (audit R7): only if the user asked for it in Settings (off by default: tabs come back at
 /// the next launch), and never when the Mac logs out, restarts or shuts down, which it would hold up.

@@ -1,4 +1,8 @@
 import Foundation
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 
 /// Version shown by Matcha > About Matcha: the one of the build. A published build (`scripts/package.sh`,
 /// `scripts/release.sh`) gives its full version, suffix included (“1.0.0-beta.1”, which the bundle's version can't

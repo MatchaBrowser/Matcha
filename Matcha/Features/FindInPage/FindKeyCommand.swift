@@ -1,4 +1,8 @@
 import Foundation
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 
 /// Find field commands read from the selectors that the field editor forwards (`control(_:textView:doCommandBy:)`),
 /// hence after the input method: a composition (Japanese, dead keys) triggers none of them. ⇧Return has no selector

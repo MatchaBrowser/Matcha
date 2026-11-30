@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// New master password, typed twice, with its strength gauge and the warning that Matcha can't recover it.

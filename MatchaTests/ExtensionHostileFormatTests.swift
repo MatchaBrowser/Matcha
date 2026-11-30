@@ -1,6 +1,10 @@
 import CryptoKit
 import Foundation
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import Testing
 
 /// Hostile inputs of the extension formats (review TS9): protobuf and DER of a CRX header, ZIP archives, realistic CRX

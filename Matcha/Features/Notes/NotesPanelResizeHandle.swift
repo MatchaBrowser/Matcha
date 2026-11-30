@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Invisible handle on the left edge of the notes panel: dragging it changes the panel's width, shared by the windows

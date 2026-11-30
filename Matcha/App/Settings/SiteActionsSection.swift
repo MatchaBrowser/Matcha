@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Settings > Privacy: what websites may do without asking, answered “Always” in the page's banner (open another app,

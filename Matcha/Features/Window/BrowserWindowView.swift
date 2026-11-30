@@ -1,4 +1,8 @@
 import AppKit
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 import WebKit
 
@@ -219,7 +223,7 @@ struct BrowserWindowView: View {
             model.windowDidClose()
             session.tabLifecycle.windowDidDisappear(model)
         }
-        .task { await session.removeOrphanDataStores() }
+        .task { await session.removeOrphanProfileData() }
         // “Clear…” in the site settings (task 5.2): the alert belongs to the window.
         .modifier(SiteDataClearConfirmation(model: model))
         // “Rename…” of a favorite, a pane of a split or an icon of the column.

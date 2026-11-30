@@ -1,4 +1,8 @@
 import AppKit
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 
 /// Window of a sign-in window (task 5.8): a real window with a title bar (the page's title), resizable, without a
 /// minimize button (it stays attached to its originating window), never restored nor grouped into tabs.

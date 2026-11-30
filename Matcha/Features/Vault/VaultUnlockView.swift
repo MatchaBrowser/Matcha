@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// The locked vault (`VAULT.md` § 7.1, § 7.2): the master password, or Touch ID when it is on and the password isn't

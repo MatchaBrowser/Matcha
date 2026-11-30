@@ -1,4 +1,8 @@
 import AppKit
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 
 /// Alert at launch when the store can't be opened or read (audit R2): the user decides, nothing is replaced silently.
 @MainActor

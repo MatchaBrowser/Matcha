@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// A note shown in a tab (task 12.5), in place of a page: its title, the page it is linked to, and its editor. The
@@ -63,7 +67,7 @@ struct NoteTabView: View {
     }
 
     private func start(store: NoteStore, tabManager: TabManager) {
-        let editor = editor ?? NoteEditor(store: store)
+        let editor = editor ?? NoteEditor(store: store, engine: tabManager.engine)
         editor.openLink = { url in _ = tabManager.newTab(url: url) }
         self.editor = editor
         Task { await editor.open(noteID) }

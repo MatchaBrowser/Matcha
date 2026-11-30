@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// The selected item, its details opened for as long as it is shown (`VAULT.md` § 3.2): its fields by category, its

@@ -1,4 +1,8 @@
 import AppKit
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 
 /// Choosing a tab from the sidebar or the command bar: it is selected and its page
 /// receives the keyboard.

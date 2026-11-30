@@ -1,5 +1,9 @@
 import Foundation
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import Testing
 
 /// The models of the API v1 read the examples of `SYNC.md` § 4 as the document writes them, and the requests leave

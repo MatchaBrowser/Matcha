@@ -1,4 +1,8 @@
 import AppKit
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import WebKit
 
 /// The system's dialogs and panels for a page (audits K1 to K3; “Save As…”, “Print…”), as sheets on its window:
@@ -7,8 +11,8 @@ import WebKit
 /// (`CancellableSheet`, review IU15).
 @MainActor
 final class SystemPageDialogs: PageDialogPresenting {
-    func present(_ dialog: PageDialog, for webView: WKWebView) async -> PageDialogAnswer? {
-        guard let window = webView.window, window.isVisible else {
+    func present(_ dialog: PageDialog, for page: BrowserTab) async -> PageDialogAnswer? {
+        guard let window = page.webView?.window, window.isVisible else {
             return nil
         }
         let alert = NSAlert()
@@ -55,8 +59,8 @@ final class SystemPageDialogs: PageDialogPresenting {
         return String(localized: "This page says", comment: "Title of a JavaScript dialog of a page without a website (local file)")
     }
 
-    func chooseFiles(allowsMultipleSelection: Bool, allowsDirectories: Bool, for webView: WKWebView) async -> [URL]? {
-        guard let window = webView.window, window.isVisible else {
+    func chooseFiles(allowsMultipleSelection: Bool, allowsDirectories: Bool, for page: BrowserTab) async -> [URL]? {
+        guard let window = page.webView?.window, window.isVisible else {
             return nil
         }
         let panel = NSOpenPanel()
@@ -70,8 +74,8 @@ final class SystemPageDialogs: PageDialogPresenting {
         return panel.urls
     }
 
-    func credential(for login: LoginRequest, for webView: WKWebView) async -> LoginAnswer? {
-        guard let window = webView.window, window.isVisible else {
+    func credential(for login: LoginRequest, for page: BrowserTab) async -> LoginAnswer? {
+        guard let window = page.webView?.window, window.isVisible else {
             return nil
         }
         let alert = NSAlert()

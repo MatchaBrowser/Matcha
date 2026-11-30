@@ -1,4 +1,8 @@
 import AppKit
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 
 /// What a double click on a title bar does, as chosen in System Settings > Desktop & Dock (“Double-click a window's
 /// title bar to”). AppKit has no API for it: the choice is read from the global preferences, like other browsers do.

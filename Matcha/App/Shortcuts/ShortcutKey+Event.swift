@@ -1,4 +1,8 @@
 import AppKit
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 
 extension ShortcutKey {
     /// Shortcut of a key press (Settings > Shortcuts); nil for a key that can't be one (a dead key, several

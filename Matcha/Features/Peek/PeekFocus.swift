@@ -1,4 +1,8 @@
 import AppKit
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import WebKit
 
 /// Gives keyboard focus back to the peek's web view once it has moved into the card: AppKit removes the first

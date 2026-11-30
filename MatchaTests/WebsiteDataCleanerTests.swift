@@ -1,5 +1,9 @@
 import Foundation
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import Testing
 import WebKit
 
@@ -42,7 +46,7 @@ struct WebsiteDataCleanerTests {
             await store.httpCookieStore.setCookie(cookie)
         }
 
-        let removed = await WebsiteDataCleaner.removeData(forHost: "www.example.com", in: store)
+        let removed = await store.removeData(forHost: "www.example.com")
         #expect(removed == 1)
         let remaining = await store.httpCookieStore.allCookies()
         #expect(remaining.map(\.domain) == [".other.org"])

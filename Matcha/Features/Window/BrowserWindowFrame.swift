@@ -1,4 +1,8 @@
 import AppKit
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 
 /// Frame of the browser windows. SwiftUI saves none for windows opened with a value: the first browser window open keeps
 /// its frame under “browser” (`NSWindow Frame browser`, like the single window of earlier versions), so its size and place

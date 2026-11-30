@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Message placed over a page whose process stopped several times in a row (task 5.7): it no longer reloads by

@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Title of a browser window (Window menu, Mission Control, VoiceOver): the selected tab's page title, even for a

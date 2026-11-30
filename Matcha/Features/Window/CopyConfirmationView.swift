@@ -1,4 +1,8 @@
 import Accessibility
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Small “URL Copied” capsule at the bottom of the content card: fades in, stays 1.5 s, then fades out. It never

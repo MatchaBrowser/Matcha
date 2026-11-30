@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Speaker icon of a tab that plays sound (task 5.10): a click pauses all the media of its page, without selecting

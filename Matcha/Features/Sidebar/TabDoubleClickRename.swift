@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// A double click on a pinned tab or a favorite renames it, if Settings > General allows it (off by default): in its

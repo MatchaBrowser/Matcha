@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Button next to the address of a page (task 12.3): shows or hides the window's notes panel. Filled when the page or

@@ -1,4 +1,8 @@
 import Foundation
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 
 /// Space where “Open in Space” sends a mini window's page, with no dependency on the interface.
 nonisolated enum MiniWindowTarget {

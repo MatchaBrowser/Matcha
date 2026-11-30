@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Theme of a Space, a section of its editor (`SpaceEditor`): predefined themes, free colors (2 or 3) and the

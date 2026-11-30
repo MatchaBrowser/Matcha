@@ -1,4 +1,8 @@
 import AppKit
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Export of the vault (`VAULT.md` § 10): after the master password; encrypted by default with a generated passphrase of
@@ -54,7 +58,7 @@ struct VaultExportSheet: View {
     }
 
     private static func passphrase() -> String {
-        guard let wordlist = try? PassphraseWordlist.bundled(in: .main),
+        guard let wordlist = try? PassphraseWordlist.bundled(in: MatchaCoreResources.bundle),
               let generator = try? PassphraseGenerator(
                   wordlist: wordlist,
                   wordCount: 6,

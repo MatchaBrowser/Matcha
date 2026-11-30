@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// The notes panel in a browser window (task 12.3): its width, shared by the windows and changed by its handle, and

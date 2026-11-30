@@ -1,6 +1,10 @@
 import CryptoKit
 import Foundation
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import Testing
 
 /// Transport to a sync server (task 7.7, `SYNC.md` § 4): address, errors, tokens, encryption, against a fake server.

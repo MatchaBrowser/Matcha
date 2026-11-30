@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Settings > Advanced: web developer tools (`WebInspection`), like Safari's “Show features for web developers”.

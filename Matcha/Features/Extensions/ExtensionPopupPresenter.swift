@@ -1,4 +1,8 @@
 import AppKit
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import WebKit
 
 /// Popover of an extension action (task 6.3): WebKit's ready-made popover (`WKWebExtension.Action.popupPopover`, web

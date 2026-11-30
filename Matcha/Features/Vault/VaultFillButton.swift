@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// The vault's button in the address pill (`VAULT.md` § 8.1): shown on a page with a login form; its list, native,
@@ -100,7 +104,7 @@ struct VaultFillList: View {
         }
         let password = suggestion
         done()
-        Task { _ = await VaultFiller.fillNewPassword(password, in: frame, webView: webView) }
+        Task { _ = await VaultFiller.fillNewPassword(password, in: frame, page: webView) }
     }
 
     private func fill(_ candidate: VaultFillCandidate, in frame: VaultPageForms.Frame) {
@@ -127,7 +131,7 @@ enum VaultFillAction {
         webView.focusPage()
         Task {
             _ = await VaultFiller.fill(frame, in: webView, username: values.username, password: values.password)
-            if let code = values.code, await !(VaultFiller.fillCode(code, in: frame, webView: webView)) {
+            if let code = values.code, await !(VaultFiller.fillCode(code, in: frame, page: webView)) {
                 clipboard?.copy(code)
             }
         }

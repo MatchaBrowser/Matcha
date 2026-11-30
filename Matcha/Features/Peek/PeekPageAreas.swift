@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Pages of the displayed panes (without their address bar), reported by each `PageCard`: the peek is placed on

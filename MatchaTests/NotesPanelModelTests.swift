@@ -1,5 +1,9 @@
 import Foundation
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftData
 import Testing
 
@@ -16,7 +20,7 @@ struct NotesPanelModelTests {
     init() throws {
         container = try BrowserSchema.makeContainer(inMemory: true)
         store = NoteStore(context: container.mainContext)
-        panel = NotesPanelModel(store: store)
+        panel = NotesPanelModel(store: store) { NoteEditor(store: $0) }
         let profile = profile
         panel.profileID = { profile }
     }
@@ -26,7 +30,7 @@ struct NotesPanelModelTests {
     }
 
     @Test func `a private window has no notes panel`() {
-        let privatePanel = NotesPanelModel(store: NoteStore(context: nil))
+        let privatePanel = NotesPanelModel(store: NoteStore(context: nil)) { NoteEditor(store: $0) }
         #expect(!privatePanel.isAvailable)
         privatePanel.open()
         #expect(!privatePanel.isOpen)

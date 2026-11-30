@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Settings > Privacy: credits of the bundled blocklists (task 6.2), read from their manifest: name, license and

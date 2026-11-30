@@ -1,6 +1,10 @@
 import AppKit
 import Foundation
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftData
 import Testing
 import WebKit
@@ -136,7 +140,7 @@ struct NoteEditorTests {
         let inWorld = try await editor.webView.callAsyncJavaScript(
             "return typeof window[bridge];",
             arguments: ["bridge": NoteEditorScript.bridgeName],
-            contentWorld: NoteEditorScript.world,
+            contentWorld: NoteEditorScript.world.contentWorld,
         ) as? String
         #expect(inWorld == "object")
     }

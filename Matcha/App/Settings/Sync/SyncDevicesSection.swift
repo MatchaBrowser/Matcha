@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Settings > Sync: the account's devices (task 7.9). Disconnecting one revokes its tokens; it keeps its data and asks

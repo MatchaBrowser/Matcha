@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Help menu (audit H1), in place of the item without help that macOS adds: Matcha's site (⌘?), the shortcuts

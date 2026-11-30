@@ -1,5 +1,9 @@
 import Foundation
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import Testing
 import WebKit
 
@@ -21,8 +25,8 @@ struct NavigationCoordinatorTests {
 
     @Test func `tabs get the coordinator as delegates`() {
         let tab = manager.newTab()
-        #expect(tab.loadedWebView.navigationDelegate === manager.coordinator)
-        #expect(tab.loadedWebView.uiDelegate === manager.coordinator)
+        #expect(tab.loadedWebView.pageEvents === manager.coordinator)
+        #expect(tab.loadedWebView.pageEvents === manager.coordinator)
     }
 
     @Test func `target blank link opens a selected tab after its opener`() async throws {

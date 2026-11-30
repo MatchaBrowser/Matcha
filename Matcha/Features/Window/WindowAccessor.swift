@@ -1,4 +1,8 @@
 import AppKit
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Gives access to the `NSWindow` hosting the view, to adjust what SwiftUI does not expose.

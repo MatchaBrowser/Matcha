@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// “Downloads” button at the bottom of the sidebar, always there, even without downloads: progress ring while a

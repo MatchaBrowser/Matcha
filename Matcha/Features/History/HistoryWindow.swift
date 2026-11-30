@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// History window (⌘Y, History menu): the visits of the profile of the Space displayed by the main window. A single

@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// The password generator (`VAULT.md` § 9.7): a password or a passphrase, drawn on the system's generator, with its
@@ -62,7 +66,7 @@ struct VaultGeneratorView: View {
         do {
             if usesWords {
                 let generator = try PassphraseGenerator(
-                    wordlist: PassphraseWordlist.bundled(in: .main),
+                    wordlist: PassphraseWordlist.bundled(in: MatchaCoreResources.bundle),
                     wordCount: Int(words),
                     separator: "-",
                     capitalizesWords: false,

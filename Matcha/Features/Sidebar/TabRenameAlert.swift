@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Renaming of a tab that has no room for a field (favorite tile, pane of a split, icon of the column): an alert

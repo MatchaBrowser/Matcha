@@ -1,14 +1,17 @@
 import AppKit
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import Testing
-import WebKit
 
 struct NavigationPolicyTests {
     private let page = URL(string: "https://example.com/page")!
 
     private func request(
         url: URL? = URL(string: "https://example.com/page"),
-        type: WKNavigationType = .linkActivated,
+        type: NavigationKind = .linkActivated,
         modifiers: NSEvent.ModifierFlags = [],
         button: Int = 1,
         mainFrame: Bool = true,
@@ -87,8 +90,8 @@ struct NavigationPolicyTests {
         #expect(NavigationPolicy.decide(request(modifiers: .option)) == .allow)
     }
 
-    @Test(arguments: [WKNavigationType.formSubmitted, .backForward, .reload, .formResubmitted, .other])
-    func `modifiers only matter for link clicks`(type: WKNavigationType) {
+    @Test(arguments: [NavigationKind.formSubmitted, .backForward, .reload, .formResubmitted, .other])
+    func `modifiers only matter for link clicks`(type: NavigationKind) {
         #expect(NavigationPolicy.decide(request(type: type, modifiers: .command)) == .allow)
     }
 

@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Snapshot of a tab woken from sleep (task 5.6), placed over its page while it reloads: at the page's width, pinned to

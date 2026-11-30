@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Favorites: a grid of icon tiles that share the sidebar's width (`FavoritesGridLayout`), followed by a drop zone.

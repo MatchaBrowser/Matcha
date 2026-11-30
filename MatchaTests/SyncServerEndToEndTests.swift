@@ -1,5 +1,9 @@
 import Foundation
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import Testing
 
 /// Two Macs synced through a real sync server (tasks 7.7 to 7.9), run only when one is given, open to registration:

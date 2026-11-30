@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Find-in-page bar (task 5.3), at the top of the page it targets (card, peek, mini window): below the address bar

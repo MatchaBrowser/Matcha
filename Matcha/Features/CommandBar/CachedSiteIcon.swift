@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Icon of a site with no open tab (typed address, history): the one already cached for its domain, otherwise the

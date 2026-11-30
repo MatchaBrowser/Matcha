@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// A list of websites in Settings > Privacy (permissions, actions allowed without asking, blocker exceptions; review

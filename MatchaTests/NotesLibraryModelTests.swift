@@ -1,5 +1,9 @@
 import Foundation
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftData
 import Testing
 
@@ -16,7 +20,7 @@ struct NotesLibraryModelTests {
     init() throws {
         container = try BrowserSchema.makeContainer(inMemory: true)
         store = NoteStore(context: container.mainContext)
-        library = NotesLibraryModel(store: store, profileID: profile)
+        library = NotesLibraryModel(store: store, profileID: profile) { NoteEditor(store: $0) }
     }
 
     private func link(_ address: String, _ scope: NoteLinkScope = .page) throws -> NoteLink {

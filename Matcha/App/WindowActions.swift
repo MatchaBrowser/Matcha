@@ -1,4 +1,8 @@
 import Foundation
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 
 /// Actions that the active window offers to menu commands. Two values that differ only by their closures are equal
 /// (`==`): a new drawing of the window gives new closures, and without that the menus were recomputed each time

@@ -1,5 +1,9 @@
 import AppKit
 import KeyboardShortcuts
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 
 /// Global shortcut of the mini windows, chosen in Settings > Shortcuts; none by default (audit H5): a shortcut taken in
 /// every app must be the user's choice. Inside Matcha, File > New Mini Window has its own shortcut (⌥⌘N).

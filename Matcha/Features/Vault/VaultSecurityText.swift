@@ -1,4 +1,8 @@
 import Foundation
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 
 /// The issues of a login in the password check (`VAULT.md` § 9.7).
 enum VaultSecurityText {

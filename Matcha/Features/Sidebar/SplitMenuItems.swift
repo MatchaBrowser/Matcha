@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// “Split view” items of a tab's context menu: open it next to the active pane (dimmed when the displayed split

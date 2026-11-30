@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Note chosen in the library: its title, the page it is linked to (opened in the main window), and its editor.

@@ -1,5 +1,9 @@
 import Foundation
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import Testing
 import WebKit
 
@@ -41,7 +45,7 @@ struct PageAudioTests {
 
     @Test func `the web view sends its messages to the audio of its tab`() throws {
         let webView = try #require(tab.loadedWebView as? BrowserWebView)
-        #expect(webView.audio === tab.audio)
+        #expect(webView.scriptRecipients.audio === tab.audio)
     }
 
     @Test func `suspending the tab puts the icon out and detaches its web view`() throws {
@@ -50,10 +54,10 @@ struct PageAudioTests {
         tab.suspend(snapshot: nil)
         #expect(!tab.isPlayingAudio)
         // A late message from the old view no longer reaches the tab.
-        #expect(webView.audio == nil)
+        #expect(webView.scriptRecipients.audio == nil)
         // The recreated view writes to it again.
         let resumed = try #require(tab.loadedWebView as? BrowserWebView)
-        #expect(resumed.audio === tab.audio)
+        #expect(resumed.scriptRecipients.audio === tab.audio)
     }
 
     @Test func `unloading the tab puts the icon out`() {

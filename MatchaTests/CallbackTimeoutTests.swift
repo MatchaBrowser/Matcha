@@ -1,5 +1,9 @@
 import Foundation
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import Testing
 import WebKit
 
@@ -47,6 +51,6 @@ struct CallbackTimeoutTests {
         let tab = BrowserTab(configuration: TestPages.configuration())
         tab.load(TestPages.url("silence"))
         try await waitUntil { tab.title == "silence" && !tab.isLoading }
-        #expect(await !TabLifecycleProbes.isPlayingMedia(in: tab.loadedWebView))
+        #expect(await !TabLifecycleProbes.isPlayingMedia(in: tab.makePageIfNeeded()))
     }
 }

@@ -2,6 +2,10 @@ import CoreGraphics
 import Foundation
 import ImageIO
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import Testing
 import UniformTypeIdentifiers
 

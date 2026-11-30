@@ -1,5 +1,9 @@
 import Foundation
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import Testing
 
 /// Reading of the Arc sidebar (task 7.1), on a made-up sample (`Fixtures/arc-sidebar-sample.json`) that follows the

@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Hidden sidebar reduced to icons (Settings > Appearance): the bar across the top and the column of icons. Hovering

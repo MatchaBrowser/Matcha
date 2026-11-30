@@ -1,5 +1,9 @@
 import CoreGraphics
 import Foundation
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 
 /// Size and position of a sign-in window (task 5.8), in AppKit screen coordinates (origin at the bottom left),
 /// without UI dependency.

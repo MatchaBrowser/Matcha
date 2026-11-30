@@ -1,12 +1,16 @@
 import Foundation
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import Testing
 
 /// Which logins a page or a frame may receive (`VAULT.md` § 8.2): the rules `site`, `host` and `page`, the schemes,
 /// the ports, IP addresses, `localhost`, and the addresses as typed.
 struct VaultURLMatcherTests {
     /// Read once: the list has some ten thousand rules.
-    private static let matcher = Result { try VaultURLMatcher(publicSuffixList: PublicSuffixList.bundled(in: .main)) }
+    private static let matcher = Result { try VaultURLMatcher(publicSuffixList: PublicSuffixList.bundled(in: MatchaCoreResources.bundle)) }
 
     private func url(_ text: String) throws -> URL {
         try #require(URL(string: text))

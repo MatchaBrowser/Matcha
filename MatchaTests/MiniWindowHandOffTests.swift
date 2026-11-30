@@ -1,5 +1,9 @@
 import Foundation
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftData
 import Testing
 import WebKit
@@ -36,7 +40,7 @@ struct MiniWindowHandOffTests {
         #expect(tab.webView === webView)
         #expect(space.tabManager.todayTabs.map(\.id) == [tab.id, existing.id])
         #expect(space.tabManager.selectedTab === tab)
-        #expect(tab.webView?.navigationDelegate === space.tabManager.coordinator)
+        #expect(tab.webView?.pageEvents === space.tabManager.coordinator)
         #expect(tab.canGoBack)
         #expect(tab.title == "deux")
     }

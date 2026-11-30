@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Settings > Privacy: the ad and tracker blocker (task 6.2). The global setting (disabled as long as no list is

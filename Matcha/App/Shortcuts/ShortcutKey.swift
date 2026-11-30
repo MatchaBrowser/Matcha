@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// A menu shortcut (Settings > Shortcuts): a key as the keyboard layout types it (“t”, “+”, “[”), or a special key,

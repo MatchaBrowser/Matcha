@@ -1,4 +1,8 @@
 import AppKit
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import OSLog
 
 /// This Mac's default browser (task 8.3). macOS asks for confirmation before the change.

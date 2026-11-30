@@ -1,5 +1,9 @@
 import Foundation
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import Testing
 import WebKit
 
@@ -60,7 +64,7 @@ struct VaultFillTests {
 
         // Another origin expected: the script refuses.
         let other = VaultPageForms.Frame(
-            info: frame.info, origin: "https://evil.example", url: frame.url, isMainFrame: true,
+            frame: frame.frame, origin: "https://evil.example", url: frame.url, isMainFrame: true,
             hasPassword: true, hasUsername: false, isSignup: false,
         )
         #expect(await !VaultFiller.fill(other, in: tab.loadedWebView, username: "jeremy", password: "secret"))

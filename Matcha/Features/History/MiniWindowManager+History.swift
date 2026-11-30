@@ -1,4 +1,8 @@
 import Foundation
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import OSLog
 
 /// History window (task 5.5): its profile and the opening of its rows in the main window. The mini window manager

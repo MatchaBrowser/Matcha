@@ -1,4 +1,8 @@
 import AppKit
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 
 /// “Clear History…”: a sheet alert on the history window, one button per period (the last hour, today, today and
 /// yesterday, all history), then “Cancel” (Esc). An `NSAlert` rather than `confirmationDialog`: on macOS, SwiftUI

@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Settings > Vault (`VAULT.md` § 7.2, § 7.3): the vault turned on or off on this Mac, the automatic lock, Touch ID,

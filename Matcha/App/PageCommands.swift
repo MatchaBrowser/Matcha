@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Commands of the front page (`FrontPage`, task 5.4): File > “Save As…” (⌘S, audit H1), “Export as PDF…” and “Print…”

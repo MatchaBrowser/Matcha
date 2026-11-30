@@ -1,5 +1,9 @@
 import Foundation
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import Testing
 import WebKit
 
@@ -132,17 +136,18 @@ struct PageNotificationTests {
             controller.userScripts.map(\.source).filter { $0.contains(".setState(") }
         }
         let coordinator = manager.coordinator
-        coordinator.prepareNotifications(for: webView, destination: testURL("https://notify.example.com/boite"))
+        let page = tab.makePageIfNeeded()
+        coordinator.prepareNotifications(for: page, destination: testURL("https://notify.example.com/boite"))
         #expect(stateScripts().count == 1)
         #expect(try #require(stateScripts().last).contains("notify.example.com"))
         #expect(stateScripts().allSatisfy { !$0.contains("other.example.com") })
 
         // Same website again, or one without a decision: nothing new.
-        coordinator.prepareNotifications(for: webView, destination: testURL("https://notify.example.com/autre"))
-        coordinator.prepareNotifications(for: webView, destination: testURL("https://rien.example.com/"))
+        coordinator.prepareNotifications(for: page, destination: testURL("https://notify.example.com/autre"))
+        coordinator.prepareNotifications(for: page, destination: testURL("https://rien.example.com/"))
         #expect(stateScripts().count == 1)
 
-        coordinator.prepareNotifications(for: webView, destination: testURL("https://other.example.com/"))
+        coordinator.prepareNotifications(for: page, destination: testURL("https://other.example.com/"))
         #expect(stateScripts().count == 2)
         #expect(try #require(stateScripts().last).contains("'denied'"))
     }

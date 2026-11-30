@@ -1,5 +1,9 @@
 import Foundation
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftData
 import Testing
 import WebKit
@@ -40,7 +44,7 @@ struct MiniWindowOpenInSpaceTests {
         #expect(tabManager.todayTabs.first === mini.tab)
         #expect(mini.tab.webView === webView)
         #expect(webView.superview == nil)
-        #expect(webView.navigationDelegate === tabManager.coordinator)
+        #expect(webView.pageEvents === tabManager.coordinator)
         #expect(link.broughtToFront == 1)
         #expect(reopened == 0)
         try await waitUntil { manager.windows.isEmpty }

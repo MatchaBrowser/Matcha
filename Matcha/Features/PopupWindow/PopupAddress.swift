@@ -1,4 +1,8 @@
 import Foundation
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 
 /// Address shown by the bar of a sign-in window (task 5.8): you must see which site asks for the password,
 /// whatever title the page gives itself. The window title comes from the page, this bar never does.

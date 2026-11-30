@@ -1,4 +1,8 @@
 import AppKit
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 
 /// Field of the command bar and of the find-in-page bar: it takes the keyboard in the very update that inserts it,
 /// so that no keystroke typed right after ⌘T (or ⌘F) reaches the page.

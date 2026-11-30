@@ -1,4 +1,8 @@
 import Foundation
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 
 /// Models of a browser window, made once (audit R5). SwiftUI evaluates the initial value of a `@State` each time it
 /// recreates the view, then keeps the first one: this holder costs nothing to make, and the models are only made when

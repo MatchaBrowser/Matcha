@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Header (separator with “Clear”, or “This Window” in a window of its own tabs), “New Tab” button, then the today

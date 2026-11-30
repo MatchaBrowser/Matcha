@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Settings > Sync, private server not signed in (task 7.9): the server's address, checked by `GET /v1/server`, then

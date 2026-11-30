@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Banner for a page's requests, at the top of its card (or of the peek, or of a mini window's page): it slides down

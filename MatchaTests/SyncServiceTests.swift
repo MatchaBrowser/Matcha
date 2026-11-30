@@ -1,6 +1,10 @@
 import CryptoKit
 import Foundation
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import Testing
 
 /// The sync account on this Mac (tasks 7.7 and 7.9, `SYNC.md` § 3 and § 5), against a fake server: creation, recovery

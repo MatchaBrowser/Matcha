@@ -1,5 +1,9 @@
 import AppKit
 import KeyboardShortcuts
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 @main
@@ -25,7 +29,7 @@ struct MatchaApp: App {
         DownloadLocation.resetTestSubfolderIfRequested()
         let environment = AppEnvironment()
         // Store unreadable and the user chose to quit (audit R2): nothing was opened, nothing to save.
-        guard let session = BrowserSession.launch(onFailure: StoreFailureAlert.ask, services: environment.sessionServices) else {
+        guard let session = BrowserSession.launch(services: environment.sessionServices, onFailure: StoreFailureAlert.ask) else {
             exit(EXIT_SUCCESS)
         }
         // History read at launch, off the main thread, after deleting visits older than a year: the command bar

@@ -1,5 +1,9 @@
 import Foundation
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import Testing
 
 /// Plain-text method (task 9.1): each piece with words translated alone, its edge spaces kept; the rest unchanged.

@@ -1,4 +1,8 @@
 import Foundation
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 
 /// Settings of a mini window's bar, read from `UserDefaults` at each opening (the view then
 /// follows them with `@AppStorage`). `bool(forKey:)` also reads the UI tests' “-key NO” launch

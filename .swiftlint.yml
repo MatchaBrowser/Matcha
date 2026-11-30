@@ -2,10 +2,12 @@ included:
   - Matcha
   - MatchaTests
   - MatchaUITests
+  - Packages
 
 excluded:
   - build
   - DerivedData
+  - Packages/MatchaCore/.build
 
 # Formatting belongs to SwiftFormat, which adds trailing commas.
 disabled_rules:
@@ -60,7 +62,7 @@ custom_rules:
   # iOS app would replace with its own. The types are listed because `import WebKit` and `import SwiftUI` bring AppKit
   # along on the Mac; what the list misses, a build for iOS will show.
   appkit_outside_platform_folders:
-    included: '/Matcha/(Browser|Services|Models|Shared)/'
+    included: '/Packages/MatchaCore/Sources/(MatchaCore|MatchaShared)/'
     excluded: '/AppKit/'
     regex: '\bimport (AppKit|Cocoa|IOKit)\b|\bNS(Application|App|Window|WindowController|View|ViewController|ViewRepresentable|ViewControllerRepresentable|HostingView|HostingController|Image|BitmapImageRep|Color|Font|Event|Menu|MenuItem|UserInterfaceItemIdentifier|Workspace|Pasteboard|DraggingInfo|DragOperation|Screen|Cursor|TrackingArea|Panel|Alert|SavePanel|OpenPanel|PrintOperation|PrintInfo|Responder|EdgeInsets|BezierPath|Appearance|Sound|Size|Point|Rect)\b|\bHost\.current\b'
     excluded_match_kinds:
@@ -70,7 +72,7 @@ custom_rules:
     message: "AppKit dans le cœur ou Shared/ : le mettre dans un dossier AppKit/ du cœur, derrière un type neutre (CLAUDE.md)"
   # The interface stays in Features/ and App/: each platform draws its own, on the same core and Shared/ logic.
   swiftui_outside_interface:
-    included: '/Matcha/(Browser|Services|Models|Shared)/'
+    included: '/Packages/MatchaCore/Sources/(MatchaCore|MatchaShared)/'
     excluded: '/AppKit/'
     regex: '\bimport SwiftUI\b'
     excluded_match_kinds:
@@ -78,3 +80,14 @@ custom_rules:
       - doccomment
       - string
     message: "SwiftUI hors de l'interface : le cœur et Shared/ restent sans vue, l'interface est dans Features/ et App/ (CLAUDE.md)"
+  # Engine independence (phase 14): MatchaCore and MatchaShared talk to an engine contract (`Browser/Engine/`);
+  # WebKit, its first adapter, is the MatchaEngineWebKit target (its WebKit/ folders, and AppKit/ for its Mac side). The
+  # package's targets already refuse it (no WebKit there); the rule says why, at once.
+  webkit_outside_engine_folders:
+    included: '/Packages/MatchaCore/Sources/(MatchaCore|MatchaShared)/'
+    regex: '\bimport WebKit\b|\bWK[A-Z][A-Za-z]+\b'
+    excluded_match_kinds:
+      - comment
+      - doccomment
+      - string
+    message: "WebKit dans le cœur ou Shared/ : passer par le contrat du moteur (Browser/Engine/), l'adaptateur dans un dossier WebKit/ (CLAUDE.md)"

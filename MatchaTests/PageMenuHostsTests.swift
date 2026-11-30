@@ -1,5 +1,9 @@
 import Foundation
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import Testing
 import WebKit
 
@@ -59,7 +63,7 @@ final class PageMenuHostsTests {
         let existing = tabManager.newTab()
         let mini = miniWindows.openNew(loading: TestPages.url("ouvrant"), source: .link)
         try await waitUntil { mini.tab.title == "ouvrant" && !mini.tab.isLoading }
-        #expect(!miniWindows.coordinator.pageMenuOffersPeek(in: mini.tab.loadedWebView))
+        #expect(!miniWindows.coordinator.pageMenuOffersPeek(in: mini.tab.makePageIfNeeded()))
 
         let created = try openInNewTab(TestPages.url("cible"), from: mini.tab.loadedWebView, coordinator: miniWindows.coordinator)
 
@@ -80,7 +84,7 @@ final class PageMenuHostsTests {
         try await waitUntil { session.popupManager.windows.count == 1 }
         let popup = session.popupManager.windows[0]
         let popupWebView = try #require(popup.tab.webView)
-        #expect(!session.popupManager.coordinator.pageMenuOffersPeek(in: popupWebView))
+        #expect(try !session.popupManager.coordinator.pageMenuOffersPeek(in: #require(popupWebView as? BrowserWebView)))
 
         let created = try openInNewTab(TestPages.url("cible"), from: popupWebView, coordinator: session.popupManager.coordinator)
 

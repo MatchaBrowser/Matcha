@@ -1,5 +1,9 @@
 import AppKit
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import Testing
 
 /// Rules of the menu commands taken out of their responders (review TS12): Edit > Find, and the key press that

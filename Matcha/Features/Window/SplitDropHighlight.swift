@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Half of a pane colored during a drag: the tab dropped here will be placed on this side of the pane.

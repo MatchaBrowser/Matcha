@@ -1,6 +1,10 @@
 import CryptoKit
 import Foundation
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import Security
 
 /// CRX3 files signed with keys made for the tests: what the Chrome Web Store produces, with a developer key of ours.

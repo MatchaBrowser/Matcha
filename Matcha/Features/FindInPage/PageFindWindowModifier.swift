@@ -1,4 +1,8 @@
 import AppKit
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Gives a browser window's front page to Edit > Find (`PageFindResponder`, audit H1): when it appears, when its

@@ -1,7 +1,10 @@
 import AppKit
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import Testing
-import WebKit
 
 /// Peek rules (task 4.4): Shift-click, links inside Peek, links from a favorite or a pinned tab.
 struct NavigationPolicyPeekTests {
@@ -12,7 +15,7 @@ struct NavigationPolicyPeekTests {
         url: String = link,
         modifiers: NSEvent.ModifierFlags = .shift,
         button: Int = 1,
-        type: WKNavigationType = .linkActivated,
+        type: NavigationKind = .linkActivated,
         mainFrame: Bool = true,
         newWindow: Bool = false,
         pageURL: String? = start,
@@ -151,7 +154,7 @@ struct NavigationPolicyPeekTests {
         url: String = link,
         modifiers: NSEvent.ModifierFlags = [],
         button: Int = 1,
-        type: WKNavigationType = .linkActivated,
+        type: NavigationKind = .linkActivated,
         mainFrame: Bool = true,
         newWindow: Bool = false,
         pageURL: String = start,

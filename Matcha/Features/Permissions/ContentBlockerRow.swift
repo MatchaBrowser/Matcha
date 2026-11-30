@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// “Block Ads and Trackers” row of the site settings (task 6.2): the blocker on the displayed tab's site (the

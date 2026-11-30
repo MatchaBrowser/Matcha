@@ -1,5 +1,9 @@
 import Foundation
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftData
 import Testing
 
@@ -63,7 +67,7 @@ struct NoteQuotePanelTests {
     init() throws {
         container = try BrowserSchema.makeContainer(inMemory: true)
         store = NoteStore(context: container.mainContext)
-        panel = NotesPanelModel(store: store)
+        panel = NotesPanelModel(store: store) { NoteEditor(store: $0) }
     }
 
     @Test func `a passage makes the page's note, then completes it`() async throws {
@@ -90,7 +94,7 @@ struct NoteQuotePanelTests {
     }
 
     @Test func `no passage is kept in a private window`() async throws {
-        let privatePanel = NotesPanelModel(store: NoteStore(context: nil))
+        let privatePanel = NotesPanelModel(store: NoteStore(context: nil)) { NoteEditor(store: $0) }
         #expect(!privatePanel.acceptsQuotes)
         try await privatePanel.quote("Passage", from: #require(URL(string: "https://example.com")), title: nil)
         #expect(!privatePanel.isOpen)

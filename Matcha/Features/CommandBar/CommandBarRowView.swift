@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Result row of the command bar: icon, title, subtitle, then a tab's capsules and ⏎ on the selected row. Hovering

@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Sidebar of the notes library: all the notes, the page notes by site, then the folders, which can be made, renamed,

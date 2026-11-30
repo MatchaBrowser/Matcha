@@ -1,6 +1,10 @@
 import AppKit
 import Foundation
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import Testing
 import WebKit
 
@@ -51,7 +55,7 @@ final class PopupWindowTests {
         #expect(popup.opener.page === page)
         #expect(popup.tab.openerID == page.id)
         #expect(popup.container.webView === popup.tab.webView)
-        #expect(popup.tab.loadedWebView.uiDelegate === popups.coordinator)
+        #expect(popup.tab.loadedWebView.pageEvents === popups.coordinator)
         // Created with the configuration provided by WebKit: the originating page remains reachable.
         #expect(try await popup.tab.loadedWebView.hasOpener())
         // The page at the requested size, below the address bar; without an originating window, centered on screen.
@@ -203,7 +207,7 @@ final class PopupWindowTests {
     @Test func `a sign-in window that shows a page stays open when it downloads`() async throws {
         let (page, _) = try await openPage()
         let popup = try await openPopup(from: page.loadedWebView)
-        popups.downloadDidStart(in: popup.tab.loadedWebView)
+        popups.downloadDidStart(in: popup.tab)
         #expect(popups.windows.count == 1)
     }
 

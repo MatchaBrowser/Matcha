@@ -1,4 +1,8 @@
 import AppKit
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 
 nonisolated extension AppearanceMode {
     /// Name of the AppKit appearance to force, nil to follow the system.

@@ -1,4 +1,8 @@
 import AppKit
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 
 /// Level of the mini windows: above Matcha's windows while the app is active; when another app comes to the front,
 /// at the normal level, just above Matcha's frontmost window (they go behind the other app's windows, but not

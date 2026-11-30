@@ -1,4 +1,8 @@
 import AppKit
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Reports the browser window to mini windows (“Open in Space”, target Space, profile of new mini windows): when it

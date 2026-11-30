@@ -1,5 +1,9 @@
 import Foundation
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import Translation
 
 /// Translator of the tests (task 9.1): upper-cases the texts by default, keeping the attributes of a rich text; records

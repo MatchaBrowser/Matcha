@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds the notes editor (task 12.2): OpenBlock and its React menus, from the files of its GitHub release at a fixed
 # version (their SHA-256 are checked against the ones written here), with the page code of scripts/note-editor/src,
-# into one script and one style sheet in Matcha/Resources/NoteEditor/ (kept in the repository: Xcode and the CI need
+# into one script and one style sheet in Packages/MatchaCore/Sources/MatchaCore/Resources/NoteEditor/ (kept in the repository: Xcode and the CI need
 # neither Node nor the network). Their SHA-256 go to scripts/note-editor/note-editor.sha256, which scripts/check.sh
 # checks.
 #
@@ -23,7 +23,7 @@ OPENBLOCK_RELEASE="https://github.com/Labbs/openblock/releases/download/v$OPENBL
 OPENBLOCK_CORE_SHA256="a8d5016d27fa71f4c489c275ef7c0f4961eb0649c938bb629c80fc0cbedebe36"
 OPENBLOCK_REACT_SHA256="7af6661ad77564f98364e47c89686db40053a450c8c1148dcde112e1203b28d5"
 SOURCES="scripts/note-editor"
-OUTPUT="Matcha/Resources/NoteEditor"
+OUTPUT="Packages/MatchaCore/Sources/MatchaCore/Resources/NoteEditor"
 MANIFEST="$SOURCES/note-editor.sha256"
 # Packages whose license is in ThirdPartyNotices.txt; the core file covers all of ProseMirror's.
 ALLOWED_PACKAGES="@labbs/openblock-core @labbs/openblock-react react react-dom scheduler"

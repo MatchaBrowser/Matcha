@@ -1,6 +1,10 @@
+import CoreGraphics
 import Foundation
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import OSLog
-import WebKit
 
 /// The mini windows' pages as seen by the navigation delegate (`NavigationCoordinator`):
 /// - `target=_blank` and `window.open` without a size: a new mini window, created with the configuration provided
@@ -26,60 +30,60 @@ extension MiniWindowManager: TabHost {
         .regular
     }
 
-    func page(for webView: WKWebView) -> BrowserTab? {
-        window(for: webView)?.tab
+    func page(showing webPage: any BrowserPage) -> BrowserTab? {
+        windows.first { $0.tab.webPage === webPage }?.tab
     }
 
-    func navigationSource(of _: WKWebView) -> NavigationSource {
+    func navigationSource(of _: BrowserTab) -> NavigationSource {
         .other
     }
 
-    func isFavoriteOrPinned(_: WKWebView) -> Bool {
+    func isFavoriteOrPinned(_: BrowserTab) -> Bool {
         false
     }
 
-    func openLink(_ url: URL, configuration: WKWebViewConfiguration, from webView: WKWebView, inBackground _: Bool) {
-        let opener = window(for: webView)
+    func openLink(_ url: URL, configuration: any BrowserPageConfiguration, from page: BrowserTab, inBackground _: Bool) {
+        let opener = window(for: page)
         let profileID = opener?.profileID ?? displayedSpace.record.profile?.id
         let space = defaultTarget(profileID: profileID)
         guard space.record.profile?.id == profileID else {
             // No Space of this profile left: the page opens alongside, in a mini window of the same profile.
             let controller = show(BrowserTab(configuration: configuration, openerID: opener?.tab.id), profileID: profileID)
-            controller.tab.load(url, from: opener?.tab.documentURL ?? webView.backForwardList.currentItem?.url)
+            controller.tab.load(url, from: opener?.tab.documentURL ?? page.webPage?.currentHistoryURL)
             controller.showWebView()
             Logger.miniWindow.info("Mini window opened (\(Source.link.rawValue, privacy: .public))")
             return
         }
-        space.tabManager.newTab(url: url, select: false, from: webView.url)
+        space.tabManager.newTab(url: url, select: false, from: page.webPage?.url)
         Logger.miniWindow.info("Mini window link opened in the background in a Space")
     }
 
     /// A new mini window. In the background (context menu, task 5.9): a background tab of the target Space, like
     /// ⌘-click; without a Space of that profile, a mini window all the same.
-    func openWindow(configuration: WKWebViewConfiguration, from webView: WKWebView, inBackground: Bool) -> WKWebView? {
-        let opener = window(for: webView)
+    func openWindow(configuration: any BrowserPageConfiguration, from page: BrowserTab, inBackground: Bool) -> (any BrowserPage)? {
+        let opener = window(for: page)
         let profileID = opener?.profileID ?? displayedSpace.record.profile?.id
         if inBackground {
             let space = defaultTarget(profileID: profileID)
             if space.record.profile?.id == profileID {
                 Logger.miniWindow.info("Mini window link opened in the background in a Space")
-                return space.tabManager.insertTab(configuration: configuration, after: nil, select: false).makeWebViewIfNeeded()
+                return space.tabManager.insertTab(configuration: configuration, after: nil, select: false).makePageIfNeeded()
             }
         }
         let controller = show(BrowserTab(configuration: configuration, openerID: opener?.tab.id), profileID: profileID)
-        let newWebView = controller.tab.makeWebViewIfNeeded()
+        let newPage = controller.tab.makePageIfNeeded()
         controller.showWebView()
         Logger.miniWindow.info("Mini window opened (\(Source.page.rawValue, privacy: .public))")
-        return newWebView
+        return newPage
     }
 
     /// No Peek in a mini window (never requested): refused, the link proceeds in place.
-    func openInPeek(_: URL, from _: WKWebView, openingPoint _: CGPoint) -> Bool {
+    func openInPeek(_: URL, from _: BrowserTab, openingPoint _: CGPoint) -> Bool {
         false
     }
 
-    func closePage(of webView: WKWebView) {
-        window(for: webView)?.close()
+    func closePage(_ page: BrowserTab) {
+        window(for: page)?.close()
     }
 
     /// Mini window open, even in the background (like a minimized window for sleeping, task 5.6).
@@ -103,13 +107,13 @@ extension MiniWindowManager: TabHost {
     }
 
     /// Decisions of the mini window's profile (never private: they are saved).
-    func sitePermissions(for webView: WKWebView) -> SitePermissionScope? {
-        window(for: webView).map { SitePermissionScope(store: session.sitePermissions, profileID: $0.profileID) }
+    func sitePermissions(for page: BrowserTab) -> SitePermissionScope? {
+        window(for: page).map { SitePermissionScope(store: session.sitePermissions, profileID: $0.profileID) }
     }
 
     /// History of the mini window's profile, without a Space (task 5.5).
-    func historyScope(for webView: WKWebView) -> HistoryScope? {
-        guard let store = session.history, let controller = window(for: webView) else {
+    func historyScope(for page: BrowserTab) -> HistoryScope? {
+        guard let store = session.history, let controller = window(for: page) else {
             return nil
         }
         return HistoryScope(store: store, profileID: controller.profileID, spaceID: nil)

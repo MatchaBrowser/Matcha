@@ -1,4 +1,8 @@
 import AppKit
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import WebKit
 
 /// A tab as extensions see it (task 6.3): `WKWebExtensionTab` adapter of a `BrowserTab`, designated by its identifier

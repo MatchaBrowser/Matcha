@@ -1,6 +1,10 @@
 import AppKit
 import Foundation
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import Testing
 
 /// Icon of a folder or a Space: stored form for a Space (`SpaceRecord.symbol`), what the sidebar draws, symbol circled

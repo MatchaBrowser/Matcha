@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// How the browser window shows its sidebar (review TS12: the view's rules, tested apart): fixed, floating over the

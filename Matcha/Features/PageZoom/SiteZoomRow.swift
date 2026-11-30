@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// “Zoom” row of the site settings (task 5.4): zoom out, the site's zoom (a click goes back to 100%), zoom in. It

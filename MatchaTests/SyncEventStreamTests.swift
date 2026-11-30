@@ -1,5 +1,9 @@
 import Foundation
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import Testing
 
 /// The server's event stream (`SYNC.md` § 4.6, review TS8): lines read, waits before reconnecting, and the stream

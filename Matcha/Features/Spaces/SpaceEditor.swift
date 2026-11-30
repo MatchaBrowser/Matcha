@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Editor of a Space, in the popover opened by a click on the displayed Space's icon, or by “Change Icon…” and

@@ -1,5 +1,9 @@
 import Foundation
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import Testing
 
 /// Zoom badge next to the address pill (task 5.4): visible only outside 100%, VoiceOver announcement.

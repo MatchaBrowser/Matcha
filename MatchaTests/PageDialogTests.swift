@@ -1,5 +1,9 @@
 import AppKit
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import Testing
 import WebKit
 
@@ -207,16 +211,16 @@ final class FakePageDialogs: PageDialogPresenting {
         heldLogins = []
     }
 
-    func present(_ dialog: PageDialog, for _: WKWebView) async -> PageDialogAnswer? {
+    func present(_ dialog: PageDialog, for _: BrowserTab) async -> PageDialogAnswer? {
         shown.append(dialog)
         return answer(dialog)
     }
 
-    func chooseFiles(allowsMultipleSelection _: Bool, allowsDirectories _: Bool, for _: WKWebView) async -> [URL]? {
+    func chooseFiles(allowsMultipleSelection _: Bool, allowsDirectories _: Bool, for _: BrowserTab) async -> [URL]? {
         files
     }
 
-    func credential(for login: LoginRequest, for _: WKWebView) async -> LoginAnswer? {
+    func credential(for login: LoginRequest, for _: BrowserTab) async -> LoginAnswer? {
         logins.append(login)
         if holdsLogins {
             await withCheckedContinuation { heldLogins.append($0) }

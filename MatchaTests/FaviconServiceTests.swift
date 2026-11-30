@@ -1,6 +1,10 @@
 import AppKit
 import Foundation
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import Testing
 import WebKit
 
@@ -97,7 +101,7 @@ struct FaviconServiceTests {
         tab.load(TestPages.url("icones", body: links))
         try await waitUntil { tab.title == "icones" && !tab.isLoading }
 
-        let candidates = await FaviconCandidate.extract(from: tab.loadedWebView)
+        let candidates = await FaviconCandidate.extract(from: tab.makePageIfNeeded())
         #expect(candidates.map(\.url.absoluteString) == ["obtest://pages/a.png", "obtest://pages/touch.png"])
         #expect(candidates.first?.sizes == "32x32")
         #expect(candidates.last?.rel == "apple-touch-icon")

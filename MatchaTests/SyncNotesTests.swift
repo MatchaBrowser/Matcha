@@ -1,5 +1,9 @@
 import Foundation
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import Testing
 
 /// Sync of the notes (task 12.8, `SYNC.md` § 2.10): two simulated Macs and an in-memory server. A note and its folder

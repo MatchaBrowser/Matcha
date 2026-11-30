@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Sidebar displayed over the page when it is hidden: card with a theme background, with a shadow. As in Arc, its

@@ -1,4 +1,8 @@
 import AppKit
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Row of a pinned folder: a click collapses or expands it; a menu to rename it, customize it (icon, text and
@@ -85,9 +89,9 @@ struct FolderRowView: View {
     /// In Debug, the chosen appearance (“symbol:star text:#FF3B30 background:none”), for the UI tests.
     private var accessibilityValue: Text {
         #if DEBUG
-            return Text(verbatim: folder.appearance.summary)
+            Text(verbatim: folder.appearance.summary)
         #else
-            return Text(verbatim: "")
+            Text(verbatim: "")
         #endif
     }
 

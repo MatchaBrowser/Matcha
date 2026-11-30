@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// A sidebar row (tab, folder, favorite) without the mouse (audit H3): with keyboard navigation on (System Settings >

@@ -1,5 +1,9 @@
 import AppKit
 import Foundation
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import WebKit
 
 /// Keeps the decisions passed to WebKit's `decisionHandler`.

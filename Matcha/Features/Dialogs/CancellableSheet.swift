@@ -1,4 +1,8 @@
 import AppKit
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 
 /// A page's sheet that ends when its task is cancelled: the page went or changed document (review IU15). The page then
 /// gets no answer, as for “Cancel”.

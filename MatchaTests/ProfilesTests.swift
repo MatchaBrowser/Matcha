@@ -1,5 +1,9 @@
 import Foundation
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftData
 import Testing
 import WebKit
@@ -98,7 +102,7 @@ struct ProfilesTests {
         #expect(source.tabManager.tab(withID: tab.id) == nil)
         #expect(target.tabManager.todayTabs.first === tab)
         #expect(tab.webView === webView)
-        #expect(tab.webView?.navigationDelegate === target.tabManager.coordinator)
+        #expect(tab.webView?.pageEvents === target.tabManager.coordinator)
     }
 
     @Test func `moving a tab to another profile recreates it there`() async throws {

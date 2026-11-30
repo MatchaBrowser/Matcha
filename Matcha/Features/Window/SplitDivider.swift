@@ -1,3 +1,7 @@
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import SwiftUI
 
 /// Handle between two panes of a split: it fills the gap between the cards, without ever covering a page. Dragging

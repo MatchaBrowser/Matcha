@@ -1,5 +1,9 @@
 import Foundation
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import Testing
 import WebKit
 
@@ -42,7 +46,7 @@ struct ExtensionManagerTests {
 
     @Test func `extension pages are never handed to another app`() throws {
         let coordinator = NavigationCoordinator()
-        let webView = WKWebView(frame: .zero, configuration: TestPages.configuration())
+        let webView = BrowserWebView(frame: .zero, configuration: TestPages.configuration())
         let url = try #require(URL(string: "webkit-extension://matcha-test/options.html"))
         #expect(coordinator.handles(url, in: webView))
         #expect(ExtensionManager.isExtensionURL(url))

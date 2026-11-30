@@ -1,5 +1,9 @@
 import Foundation
 @testable import Matcha
+import MatchaCore
+import MatchaEngineWebKit
+import MatchaMac
+import MatchaShared
 import Testing
 
 /// Split rules in the sidebar layout (continued in `SidebarLayoutSplitTests+Groups.swift`).
