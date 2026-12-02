@@ -96,7 +96,8 @@ custom_rules:
   # The app's scripts post through the neutral bridge (`window.__matcha`, task 15.0) that each engine defines; an
   # engine's own JavaScript API stays in its adapter.
   engine_javascript_outside_engine_folders:
-    included: '/(Packages/MatchaCore/Sources/(MatchaCore|MatchaShared)|Matcha)/'
+    # The app's own folders, named so that a checkout in a folder called Matcha (the CI's) doesn't match everything.
+    included: '/(Packages/MatchaCore/Sources/(MatchaCore|MatchaShared)|Matcha/(App|Features|Resources))/'
     regex: 'window\.webkit\b|\bwebkit\.messageHandlers\b|\bmessageHandlers\b'
     match_kinds:
       - string
