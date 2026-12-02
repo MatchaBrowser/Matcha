@@ -17,7 +17,7 @@ enum FindActions {
 
     /// Gives keyboard focus back to the window if it is in the find field of `page` (not that of another pane).
     private static func releaseKeyboard(from page: BrowserTab) {
-        guard let window = page.webView?.window,
+        guard let window = page.pageView?.window,
               let editor = window.firstResponder as? NSTextView, editor.isFieldEditor,
               let field = editor.delegate as? NSTextField,
               (field.delegate as? FindTextField.Coordinator)?.parent.pageID == page.id

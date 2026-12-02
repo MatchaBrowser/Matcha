@@ -69,6 +69,9 @@ public protocol BrowserPage: ScriptablePage {
     /// Point from which a Peek opened by this page grows: the pointer, as fractions of the page (origin at the top
     /// left); the center when not known.
     var peekOpeningPoint: CGPoint { get }
+    /// The page's view (the platform's view object: `NSView` on the Mac), which the interface puts in its windows;
+    /// it belongs to the page and is the same for its whole life.
+    var platformView: AnyObject { get }
     /// The window showing the page (the platform's window object); nil when it is in none.
     var hostWindow: AnyObject? { get }
     /// Translation sessions of the window showing the page (task 9.3); nil: it can't translate.

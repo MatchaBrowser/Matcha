@@ -21,7 +21,7 @@ enum PeekActions {
             return
         }
         let source = tabManager.tab(withID: peek.sourceTabID) ?? tabManager.selectedTab
-        releaseKeyboard(from: peek.tab.webView)
+        releaseKeyboard(from: peek.tab.pageView)
         tabManager.closePeek()
         if let source {
             TabActivation.focusPage(of: source)
@@ -32,21 +32,21 @@ enum PeekActions {
     /// The web view leaves the peek in the same update as it enters the card: it never has two parents (AppKit
     /// removes it from its container when the card adds it).
     static func openAsTab(in tabManager: TabManager) {
-        guard let webView = tabManager.peek?.tab.webView else {
+        guard let pageView = tabManager.peek?.tab.pageView else {
             return
         }
-        let oldHost = webView.superview
-        releaseKeyboard(from: webView)
+        let oldHost = pageView.superview
+        releaseKeyboard(from: pageView)
         tabManager.openPeekAsTab()
-        PeekFocus.focus(webView, awayFrom: oldHost)
+        PeekFocus.focus(pageView, awayFrom: oldHost)
     }
 
     /// Gives keyboard focus back to the window if it is in the peek's page (never taken from another field).
-    private static func releaseKeyboard(from webView: WKWebView?) {
-        guard let webView, let window = webView.window, let responder = window.firstResponder as? NSView else {
+    private static func releaseKeyboard(from pageView: NSView?) {
+        guard let pageView, let window = pageView.window, let responder = window.firstResponder as? NSView else {
             return
         }
-        if responder === webView || responder.isDescendant(of: webView) {
+        if responder === pageView || responder.isDescendant(of: pageView) {
             window.makeFirstResponder(nil)
         }
     }

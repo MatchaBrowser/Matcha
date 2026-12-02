@@ -23,7 +23,8 @@ struct WebConfigurationFactoryTests {
     /// Task 5.10: the sound script, at the start of each document, iframes included.
     @Test func `installs the audio script in every frame`() throws {
         let configuration = WebConfigurationFactory().makeConfiguration(websiteDataStore: .nonPersistent())
-        let scripts = configuration.userContentController.userScripts.filter { $0.source == PageAudioScript.source }
+        let scripts = configuration.userContentController.userScripts
+            .filter { $0.source == WebKitScriptBridge.prefixed(PageAudioScript.source) }
         let script = try #require(scripts.first)
         #expect(scripts.count == 1)
         #expect(script.injectionTime == .atDocumentStart)
@@ -50,7 +51,8 @@ struct WebConfigurationFactoryTests {
         #expect(copyConfiguration.userContentController !== sourceController)
         #expect(copyConfiguration.websiteDataStore === configuration.websiteDataStore)
         #expect(copyConfiguration.urlSchemeHandler(forURLScheme: TestPages.scheme) != nil)
-        #expect(copyConfiguration.userContentController.userScripts.contains { $0.source == PageAudioScript.source })
+        #expect(copyConfiguration.userContentController.userScripts
+            .contains { $0.source == WebKitScriptBridge.prefixed(PageAudioScript.source) })
         #expect(source.loadedWebView.configuration.userContentController === sourceController)
         #expect(source.configuration.userContentController === sourceController)
     }
@@ -61,7 +63,8 @@ struct WebConfigurationFactoryTests {
         let shared = configuration.userContentController
         WebConfigurationFactory.giveOwnContentController(to: configuration)
         #expect(configuration.userContentController !== shared)
-        #expect(configuration.userContentController.userScripts.contains { $0.source == PageAudioScript.source })
+        #expect(configuration.userContentController.userScripts
+            .contains { $0.source == WebKitScriptBridge.prefixed(PageAudioScript.source) })
         #expect(BrowserTab(configuration: configuration).configuration === configuration)
     }
 }

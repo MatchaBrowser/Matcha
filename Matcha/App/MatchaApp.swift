@@ -100,6 +100,7 @@ struct MatchaApp: App {
                 shortcuts: environment.menuShortcuts,
                 settingsSelection: environment.settingsSelection,
                 otherMacs: environment.otherMacs,
+                capabilities: environment.engine.capabilities,
             )
             VaultCommands(vault: environment.vault)
             // File > Import From (task 7.1, `VAULT.md` § 10).
@@ -163,6 +164,7 @@ struct MatchaApp: App {
                 menuShortcuts: environment.menuShortcuts,
                 shortcutRecorder: environment.shortcutRecorder,
                 vault: environment.vault,
+                capabilities: environment.engine.capabilities,
             )
             .environment(session)
             .environment(miniWindows)

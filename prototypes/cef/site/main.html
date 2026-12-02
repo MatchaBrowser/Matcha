@@ -1,0 +1,12 @@
+<!doctype html>
+<title>start</title>
+<script>
+  setTimeout(() => {
+    const seen = typeof window.matchaPost + '/' + typeof window.__matchaReply;
+    console.log('PAGE sees ' + seen);
+    try { window.matchaPost('{"href":"spoof"}'); } catch (e) {}
+  }, 1500);
+</script>
+<p>Main page (localhost).</p>
+<iframe src="/same.html"></iframe>
+<iframe src="http://127.0.0.1:8765/other.html"></iframe>

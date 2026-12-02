@@ -4,6 +4,9 @@ import MatchaEngineWebKit
 import MatchaMac
 import MatchaShared
 import WebKit
+#if MATCHA_CHROMIUM
+    import MatchaEngineCEF
+#endif
 
 /// The app's composition root (audit C2): the shared services, made once in `MatchaApp.init` and handed to whoever
 /// needs them (initializers, `.environment`), never reached through a `static let shared`.
@@ -17,10 +20,9 @@ final class AppEnvironment {
     let extensions: ExtensionManager
     /// Configuration of every page: source viewer and extensions.
     let pages: WebConfigurationFactory
-    /// The engine of the pages: WebKit, through its configurations (`pages`) and data stores.
-    var engine: any BrowserEngine {
-        pages
-    }
+    /// The engine of the pages: WebKit, through its configurations (`pages`) and data stores; in the Chromium version
+    /// (target Matcha Chromium, task 15.2), CEF, or WebKit if CEF couldn't start (logged).
+    let engine: any BrowserEngine
 
     /// Dialogs and panels of the pages.
     let pageDialogs = SystemPageDialogs()
@@ -65,6 +67,11 @@ final class AppEnvironment {
         sync = SyncService(defaults: .standard, extensions: extensionSync, otherMacs: otherMacs, directory: Self.syncDirectory)
         sync.platformDevice = .mac
         pages = WebConfigurationFactory { extensions.attach(to: $0) }
+        #if MATCHA_CHROMIUM
+            engine = CEFEngine.start() ?? pages
+        #else
+            engine = pages
+        #endif
         connectVault()
     }
 
@@ -91,7 +98,7 @@ final class AppEnvironment {
         guard !TestEnvironment.usesInMemoryStore() else {
             return nil
         }
-        return FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
+        return AppDirectories.applicationSupport
     }
 
     /// `Application Support/Sync`.

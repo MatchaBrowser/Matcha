@@ -22,8 +22,9 @@ struct PeekWebContainerTests {
         required(window.contentView, else: NSView())
     }
 
+    /// A page as the app makes them (`BrowserWebView`, an `EnginePageView`).
     private func makeWebView() -> WKWebView {
-        WKWebView(frame: .zero, configuration: WebConfigurationFactory().makeConfiguration(websiteDataStore: .nonPersistent()))
+        BrowserWebView(frame: .zero, configuration: WebConfigurationFactory().makeConfiguration(websiteDataStore: .nonPersistent()))
     }
 
     @Test func `the peek page takes the keyboard from the page`() {
@@ -33,7 +34,7 @@ struct PeekWebContainerTests {
         #expect(window.firstResponder === page)
 
         let peekPage = makeWebView()
-        contentView.addSubview(PeekWebContainer(webView: peekPage))
+        contentView.addSubview(PeekWebContainer(pageView: peekPage))
         #expect(window.firstResponder === peekPage)
     }
 
@@ -45,13 +46,13 @@ struct PeekWebContainerTests {
         #expect(editor is NSText)
 
         let peekPage = makeWebView()
-        contentView.addSubview(PeekWebContainer(webView: peekPage))
+        contentView.addSubview(PeekWebContainer(pageView: peekPage))
         #expect(window.firstResponder === editor)
         #expect(window.firstResponder !== peekPage)
     }
 
     @Test func `escape not kept by the page closes Peek`() {
-        let container = PeekWebContainer(webView: makeWebView())
+        let container = PeekWebContainer(pageView: makeWebView())
         var cancelCount = 0
         container.onCancel = { cancelCount += 1 }
         container.cancelOperation(nil)
@@ -60,7 +61,7 @@ struct PeekWebContainerTests {
 
     @Test func `page follows the container size until it leaves`() {
         let peekPage = makeWebView()
-        let container = PeekWebContainer(webView: peekPage)
+        let container = PeekWebContainer(pageView: peekPage)
         contentView.addSubview(container)
         container.setFrameSize(NSSize(width: 300, height: 200))
         #expect(peekPage.frame == container.bounds)
@@ -75,7 +76,7 @@ struct PeekWebContainerTests {
 
     @Test func `focus comes back after the page moves`() async throws {
         let peekPage = makeWebView()
-        let container = PeekWebContainer(webView: peekPage)
+        let container = PeekWebContainer(pageView: peekPage)
         contentView.addSubview(container)
         #expect(window.firstResponder === peekPage)
 

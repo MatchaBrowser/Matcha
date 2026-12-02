@@ -12,7 +12,7 @@ import WebKit
 @MainActor
 final class SystemPageDialogs: PageDialogPresenting {
     func present(_ dialog: PageDialog, for page: BrowserTab) async -> PageDialogAnswer? {
-        guard let window = page.webView?.window, window.isVisible else {
+        guard let window = page.pageView?.window, window.isVisible else {
             return nil
         }
         let alert = NSAlert()
@@ -60,7 +60,7 @@ final class SystemPageDialogs: PageDialogPresenting {
     }
 
     func chooseFiles(allowsMultipleSelection: Bool, allowsDirectories: Bool, for page: BrowserTab) async -> [URL]? {
-        guard let window = page.webView?.window, window.isVisible else {
+        guard let window = page.pageView?.window, window.isVisible else {
             return nil
         }
         let panel = NSOpenPanel()
@@ -75,7 +75,7 @@ final class SystemPageDialogs: PageDialogPresenting {
     }
 
     func credential(for login: LoginRequest, for page: BrowserTab) async -> LoginAnswer? {
-        guard let window = page.webView?.window, window.isVisible else {
+        guard let window = page.pageView?.window, window.isVisible else {
             return nil
         }
         let alert = NSAlert()

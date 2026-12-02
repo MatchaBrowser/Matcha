@@ -6,8 +6,20 @@ import WebKit
 /// profiles.
 extension WebConfigurationFactory: BrowserEngine {
     public var capabilities: BrowserEngineCapabilities {
-        BrowserEngineCapabilities(webExtensions: true, contentRuleFormat: .webKitJSON)
+        Self.capabilities
     }
+
+    /// WebKit's: `WKWebExtension` (Safari extensions of apps, packages from a file), compiled rule lists, content
+    /// worlds, the Web Inspector, `createPDF` and `printOperation`, FairPlay through Encrypted Media Extensions.
+    public static let capabilities = BrowserEngineCapabilities(
+        extensionSources: [.appExtension, .package],
+        contentBlocking: .compiledRules(.webKitJSON),
+        isolatedWorlds: true,
+        webInspector: true,
+        pdfExport: true,
+        printing: true,
+        protectedMedia: true,
+    )
 
     public func makeProfile(id: UUID) -> any BrowserProfile {
         WKWebsiteDataStore(forIdentifier: id)

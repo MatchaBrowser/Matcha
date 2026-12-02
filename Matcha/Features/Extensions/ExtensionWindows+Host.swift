@@ -126,8 +126,8 @@ extension ExtensionWindows: ExtensionHost {
         let tabManager = model.tabManager
         // Selected in that window, even if another one shows the same Space.
         model.activate()
-        let configuration = url.flatMap { manager?.pageConfiguration(for: $0) }
-            ?? tabManager.pages.makeConfiguration(websiteDataStore: tabManager.websiteDataStore)
+        let configuration: any BrowserPageConfiguration = url.flatMap { manager?.pageConfiguration(for: $0) }
+            ?? tabManager.engine.makeConfiguration(for: tabManager.profile)
         let anchor = parent.flatMap { tabManager.tab(withID: $0.id) === $0 ? $0 : nil }
         let tab = tabManager.insertTab(configuration: configuration, after: anchor, select: isActive)
         if let url {
@@ -148,8 +148,8 @@ extension ExtensionWindows: ExtensionHost {
     @discardableResult
     func openMiniWindow(_ url: URL?, in miniWindows: MiniWindowManager) -> MiniWindowController {
         let profile = miniWindows.displayedSpace.record.profile
-        let configuration = url.flatMap { manager?.pageConfiguration(for: $0) }
-            ?? miniWindows.makeConfiguration(miniWindows.session.dataStore(for: profile))
+        let configuration: any BrowserPageConfiguration = url.flatMap { manager?.pageConfiguration(for: $0) }
+            ?? miniWindows.makeConfiguration(miniWindows.session.engineProfile(for: profile))
         let controller = miniWindows.show(BrowserTab(configuration: configuration), profileID: profile?.id)
         if let url {
             controller.tab.load(url)

@@ -4,7 +4,7 @@ public extension VaultFillScript {
     /// Finds the login fields of the frame, those of open shadow roots (Web Components) included, and tells the app
     /// when they change: a password field, a lone user name field (the first step of a login in two pages), a sign-up.
     static let formsSource = """
-        const handler = window.webkit?.messageHandlers?.\(handlerName);
+        const handler = \(PageScriptBridge.recipient(handlerName));
         if (!handler || window.__matchaVaultFill) {
             return;
         }
@@ -105,7 +105,7 @@ public extension VaultFillScript {
             const key = JSON.stringify(state);
             if (key !== reported) {
                 reported = key;
-                handler.postMessage(state);
+                handler.post(state);
             }
         };
 

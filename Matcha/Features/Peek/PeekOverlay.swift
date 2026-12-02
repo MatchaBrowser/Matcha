@@ -31,9 +31,9 @@ struct PeekOverlay: View {
         let area = pages.dropFirst().reduce(pages.first ?? .zero) { $0.union($1) }
         let layout = PeekLayout(container: area.size)
         ZStack(alignment: .topLeading) {
-            if let peek, let webView = peek.tab.webView {
+            if let peek, let pageView = peek.tab.pageView {
                 scrim(in: area)
-                panel(webView, of: peek, layout: layout, area: area.size)
+                panel(pageView, of: peek, layout: layout, area: area.size)
                 PeekToolbar(page: peek.tab, tabManager: tabManager)
                     .frame(width: layout.toolbar.width, height: layout.toolbar.height)
                     .position(x: layout.toolbar.midX, y: layout.toolbar.midY)
@@ -80,12 +80,12 @@ struct PeekOverlay: View {
         .transition(.asymmetric(insertion: .opacity, removal: .identity))
     }
 
-    private func panel(_ webView: WKWebView, of peek: Peek, layout: PeekLayout, area: CGSize) -> some View {
+    private func panel(_ pageView: NSView, of peek: Peek, layout: PeekLayout, area: CGSize) -> some View {
         VStack(spacing: 0) {
             // Find in page (task 5.3) and permission requests (task 5.2) of the peek's page.
             FindBar(page: peek.tab)
             PermissionBanner(prompts: peek.tab.permissionPrompts)
-            PeekWebHost(webView: webView, translationHost: translationHost) { PeekActions.close(in: tabManager) }
+            PeekWebHost(pageView: pageView, translationHost: translationHost) { PeekActions.close(in: tabManager) }
                 // Page crashed several times in a row (task 5.7): the message, until reload.
                 .overlay {
                     if peek.tab.crash.isShowingProblem {

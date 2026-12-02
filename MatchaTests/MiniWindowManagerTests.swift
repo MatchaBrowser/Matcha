@@ -74,7 +74,7 @@ struct MiniWindowManagerTests {
 
         try await waitUntil { mini.tab.url == url && !mini.tab.isLoading }
         #expect(!mini.commandBar.isPresented)
-        #expect(mini.container.webView === mini.tab.webView)
+        #expect(mini.container.pageView === mini.tab.webView)
         #expect(mini.tab.webView?.superview === mini.container)
         #expect(session.hasNoTabs)
     }
@@ -124,7 +124,7 @@ struct MiniWindowManagerTests {
         try await waitUntil { manager.windows.isEmpty }
         #expect(!mini.tab.isLoaded)
         #expect(webView.superview == nil)
-        #expect(mini.container.webView == nil)
+        #expect(mini.container.pageView == nil)
         #expect(session.spaces[0].tabManager.tabs.isEmpty)
     }
 

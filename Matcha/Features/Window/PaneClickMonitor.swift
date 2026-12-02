@@ -58,8 +58,8 @@ struct PaneClickMonitor: NSViewRepresentable {
             }
             let point = contentView.superview?.convert(event.locationInWindow, from: nil) ?? event.locationInWindow
             guard let hit = contentView.hitTest(point),
-                  let webView = sequence(first: hit, next: { $0.superview }).first(where: { $0 is WKWebView }),
-                  let tab = tabs.first(where: { $0.webView === webView })
+                  let pageView = hit.enclosingPageView,
+                  let tab = tabs.first(where: { $0.pageView === pageView })
             else {
                 return
             }

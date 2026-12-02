@@ -16,6 +16,8 @@ struct PageCommands: Commands {
     @FocusedValue(\.translationHost) private var windowTranslationHost
     /// Shortcuts chosen in Settings > Shortcuts.
     let shortcuts: MenuShortcutStore
+    /// What the engine offers: a command it can't carry out is left out.
+    let capabilities: BrowserEngineCapabilities
 
     /// Active mini window, followed by the menu.
     private var miniWindow: MiniWindowController? {
@@ -43,12 +45,16 @@ struct PageCommands: Commands {
                 .keyboardShortcut(shortcuts.keyboardShortcut(for: .saveAs))
                 .disabled(page == nil)
             // No shortcut by default, as in Safari; ⇧⌘P is used by some pages (command palette).
-            Button("Export as PDF…") { self.page.map(PDFExport.start(for:)) }
-                .keyboardShortcut(shortcuts.keyboardShortcut(for: .exportPDF))
-                .disabled(page == nil)
-            Button("Print…") { self.page.map(PagePrinter.print) }
-                .keyboardShortcut(shortcuts.keyboardShortcut(for: .print))
-                .disabled(page == nil)
+            if capabilities.pdfExport {
+                Button("Export as PDF…") { self.page.map(PDFExport.start(for:)) }
+                    .keyboardShortcut(shortcuts.keyboardShortcut(for: .exportPDF))
+                    .disabled(page == nil)
+            }
+            if capabilities.printing {
+                Button("Print…") { self.page.map(PagePrinter.print) }
+                    .keyboardShortcut(shortcuts.keyboardShortcut(for: .print))
+                    .disabled(page == nil)
+            }
         }
 
         CommandGroup(after: .toolbar) {

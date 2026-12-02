@@ -38,8 +38,8 @@ final class PopupWindowController: NSObject, Identifiable {
         // The size comes from the window (requested by the page, then set by the user), never from the content.
         host.sizingOptions = []
         window.contentView = host
-        if let webView = tab.webView {
-            container.attach(webView)
+        if let pageView = tab.pageView {
+            container.attach(pageView)
         }
     }
 

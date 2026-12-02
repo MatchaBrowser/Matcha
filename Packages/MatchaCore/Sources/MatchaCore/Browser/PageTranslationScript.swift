@@ -53,7 +53,7 @@ public enum PageTranslationScript {
         const keptElements = 'code, kbd, samp, var, tt, .notranslate';
         const maximumPieces = \#(TranslationLimits.maximumPiecesPerBlock);
         const letter = /\p{L}/u;
-        const handler = window.webkit?.messageHandlers?.\#(handlerName);
+        const handler = \#(PageScriptBridge.recipient(handlerName));
         const blocks = new Map();
         let owners = new WeakMap();
         let roots = [];
@@ -152,7 +152,7 @@ public enum PageTranslationScript {
             if (!notification) {
                 notification = setTimeout(() => {
                     notification = 0;
-                    handler?.postMessage('changed');
+                    handler?.post('changed');
                 }, 500);
             }
         };

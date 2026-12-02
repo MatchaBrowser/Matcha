@@ -3,6 +3,8 @@ build/
 DerivedData/
 Packages/MatchaCore/.build/
 Packages/MatchaCore/.swiftpm/
+Packages/MatchaEngineCEF/.build/
+Packages/MatchaEngineCEF/.swiftpm/
 
 # Données propres à l'utilisateur dans Xcode
 xcuserdata/

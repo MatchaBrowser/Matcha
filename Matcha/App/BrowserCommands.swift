@@ -15,6 +15,8 @@ struct BrowserCommands: Commands {
     let settingsSelection: SettingsSelection
     /// History > Tabs from Your Other Macs.
     let otherMacs: OtherMacsTabs
+    /// What the engine offers (File > Export as PDF…, Print…).
+    let capabilities: BrowserEngineCapabilities
     @FocusedValue(\.tabManager) private var tabManager
     @FocusedValue(\.windowActions) private var windowActions
     @Environment(\.openWindow) private var openWindow
@@ -198,7 +200,7 @@ struct BrowserCommands: Commands {
         }
 
         // File > Export as PDF…, Print…; View > zoom (task 5.4), after “Reload Page”.
-        PageCommands(miniWindows: miniWindows, shortcuts: shortcuts)
+        PageCommands(miniWindows: miniWindows, shortcuts: shortcuts, capabilities: capabilities)
 
         // The menus after View, in one group: a builder of commands takes at most 10 items before Xcode 27's SDK (the
         // CI's machines).

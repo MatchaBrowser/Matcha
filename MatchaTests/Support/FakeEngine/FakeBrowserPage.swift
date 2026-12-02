@@ -247,6 +247,9 @@ public final class FakeBrowserPage: BrowserPage {
 
     // MARK: The window's view
 
+    /// Stands for the page's view: the fake engine shows nothing.
+    public let platformView: AnyObject = FakeFrameHandle()
+
     public var hostWindow: AnyObject? {
         nil
     }

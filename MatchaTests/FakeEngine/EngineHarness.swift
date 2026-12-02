@@ -127,7 +127,7 @@ struct WebKitEngineHarness: EngineHarness {
         switch world {
         case let .app(world):
             return try await page.callScript(
-                "return await window.webkit.messageHandlers[name].postMessage(body);",
+                "return await __matcha.recipient(name).request(body);",
                 arguments: ["name": name, "body": body],
                 in: nil,
                 world: world,

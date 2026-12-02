@@ -17,6 +17,8 @@ struct SettingsView: View {
     let menuShortcuts: MenuShortcutStore
     let shortcutRecorder: ShortcutRecorder
     let vault: VaultService
+    /// What the engine offers: a tab for something it can't do is left out.
+    let capabilities: BrowserEngineCapabilities
 
     var body: some View {
         TabView(selection: $selection.tab) {
@@ -30,14 +32,19 @@ struct SettingsView: View {
                 .settingsTab(.profiles)
             PrivacySettingsView()
                 .settingsTab(.privacy)
-            ExtensionsSettingsView(manager: extensions, syncAdapter: extensionSync)
-                .settingsTab(.extensions)
+            if capabilities.webExtensions {
+                ExtensionsSettingsView(manager: extensions, syncAdapter: extensionSync)
+                    .settingsTab(.extensions)
+            }
             SyncSettingsView()
                 .settingsTab(.sync)
             VaultSettingsView(vault: vault)
                 .settingsTab(.vault)
-            AdvancedSettingsView()
-                .settingsTab(.advanced)
+            // Its only setting is the Web Inspector.
+            if capabilities.webInspector {
+                AdvancedSettingsView()
+                    .settingsTab(.advanced)
+            }
         }
         .frame(width: Self.width)
     }

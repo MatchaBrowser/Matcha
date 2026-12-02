@@ -23,7 +23,7 @@ public enum NoteEditorScript {
 
     public static let source = """
     (() => {
-        const handler = window.webkit?.messageHandlers?.\(handlerName);
+        const handler = \(PageScriptBridge.recipient(handlerName));
         if (!handler || window.top !== window || location.protocol !== '\(NoteEditorResources.scheme):') {
             return;
         }
@@ -36,18 +36,18 @@ public enum NoteEditorScript {
             }
         };
         let latest = null;
-        document.addEventListener('matcha-note-ready', () => handler.postMessage({ type: 'ready' }));
+        document.addEventListener('matcha-note-ready', () => handler.post({ type: 'ready' }));
         document.addEventListener('matcha-note-change', (event) => {
             const detail = parse(event);
             if (detail && typeof detail.content === 'string') {
                 latest = { type: 'change', token: detail.token, content: detail.content };
-                handler.postMessage(latest);
+                handler.post(latest);
             }
         });
         document.addEventListener('matcha-note-unreadable', (event) => {
             const detail = parse(event);
             if (detail) {
-                handler.postMessage({ type: 'unreadable', token: detail.token });
+                handler.post({ type: 'unreadable', token: detail.token });
             }
         });
         window.\(bridgeName) = Object.freeze({

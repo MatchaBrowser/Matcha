@@ -15,8 +15,8 @@ enum TabActivation {
         window?.makeFirstResponder(nil)
         // The tab's web view is only inserted into the window at the next render.
         Task { @MainActor in
-            if let webView = tab.webView {
-                webView.window?.makeFirstResponder(webView)
+            if let pageView = tab.pageView {
+                pageView.window?.makeFirstResponder(pageView)
             }
         }
     }
@@ -26,9 +26,9 @@ enum TabActivation {
     static func focusPage(of tab: BrowserTab) {
         Task { @MainActor in
             for _ in 0 ..< 10 {
-                if let webView = tab.webView, let window = webView.window {
+                if let pageView = tab.pageView, let window = pageView.window {
                     if window.firstResponder === window {
-                        window.makeFirstResponder(webView)
+                        window.makeFirstResponder(pageView)
                     }
                     return
                 }

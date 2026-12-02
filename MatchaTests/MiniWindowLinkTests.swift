@@ -61,7 +61,7 @@ struct MiniWindowLinkTests {
         #expect(popup.tab.openerID == mini.tab.id)
         #expect(!popup.commandBar.isPresented)
         try await waitUntil { popup.tab.title == "popup" }
-        #expect(popup.container.webView === popup.tab.webView)
+        #expect(popup.container.pageView === popup.tab.webView)
         #expect(mini.tab.title == "ouvrant")
         #expect(session.hasNoTabs)
     }

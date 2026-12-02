@@ -7,7 +7,21 @@ import MatchaCore
 public final class FakeBrowserEngine: BrowserEngine {
     public init() {}
 
-    public let capabilities = BrowserEngineCapabilities(webExtensions: false, contentRuleFormat: nil)
+    /// Worlds of the app's own and nothing more.
+    public static let capabilities = BrowserEngineCapabilities(
+        extensionSources: [],
+        contentBlocking: nil,
+        isolatedWorlds: true,
+        webInspector: false,
+        pdfExport: false,
+        printing: false,
+        protectedMedia: false,
+    )
+
+    public var capabilities: BrowserEngineCapabilities {
+        Self.capabilities
+    }
+
     /// Profiles kept “on disk”, by identifier.
     public private(set) var storedProfiles: [UUID: FakeBrowserProfile] = [:]
     /// Pages made by this engine, oldest first.

@@ -54,7 +54,7 @@ final class PopupWindowTests {
         #expect(manager.selectedTab === page)
         #expect(popup.opener.page === page)
         #expect(popup.tab.openerID == page.id)
-        #expect(popup.container.webView === popup.tab.webView)
+        #expect(popup.container.pageView === popup.tab.webView)
         #expect(popup.tab.loadedWebView.pageEvents === popups.coordinator)
         // Created with the configuration provided by WebKit: the originating page remains reachable.
         #expect(try await popup.tab.loadedWebView.hasOpener())

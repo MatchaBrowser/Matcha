@@ -16,13 +16,24 @@ public enum BrowserSchema {
         try makeContainer(configuration(inMemory: inMemory, name: name))
     }
 
-    /// Store at `url` (tests), or named `name` in Application Support, or in memory.
+    /// Store at `url` (tests), or named `name` in the app's Application Support (`AppDirectories`), or in memory.
     public static func configuration(inMemory: Bool = false, name: String? = nil, url: URL? = nil) -> ModelConfiguration {
         let schema = Schema(models)
-        if let url, !inMemory {
+        if !inMemory, let url = url ?? unsandboxedStoreURL(name: name) {
             return ModelConfiguration(name, schema: schema, url: url, cloudKitDatabase: .none)
         }
         return ModelConfiguration(name, schema: schema, isStoredInMemoryOnly: inMemory, cloudKitDatabase: .none)
+    }
+
+    /// Outside the sandbox (the Chromium version), SwiftData's default place is the Application Support every app
+    /// shares: the store goes in the app's own folder instead, named as SwiftData would (`default.store`). Nil in a
+    /// container, where SwiftData's place is already the app's.
+    private static func unsandboxedStoreURL(name: String?) -> URL? {
+        guard !AppDirectories.isSandboxed, let directory = AppDirectories.applicationSupport else {
+            return nil
+        }
+        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        return directory.appendingPathComponent("\(name ?? "default").store")
     }
 
     public static func makeContainer(_ configuration: ModelConfiguration) throws -> ModelContainer {

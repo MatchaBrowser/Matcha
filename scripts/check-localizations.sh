@@ -177,6 +177,9 @@ def check_catalog(table, expected, languages, optional=frozenset(), path=None):
         problems.append(f"{name} : clé périmée (plus utilisée dans le code) : {key!r}")
     for key in sorted(set(strings) & (keys | optional)):
         entry = strings[key]
+        # A key marked "Don't translate" (the app's name) keeps the built text in every language.
+        if entry.get("shouldTranslate") is False:
+            continue
         if entry.get("extractionState") == "stale":
             problems.append(f"{name} : clé marquée « stale » alors qu'elle est utilisée : {key!r}")
         localizations = entry.get("localizations", {})

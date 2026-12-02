@@ -3,14 +3,15 @@ import MatchaMac
 import SwiftUI
 import WebKit
 
-/// Displays a tab's web view in SwiftUI, in an AppKit container.
+/// Displays a tab's page view in SwiftUI, in an AppKit container: WebKit's web view, or another engine's view
+/// (`EnginePageView`, task 15.3); the settings of WebKit's own view are given only to it.
 ///
 /// The view belongs to the tab: it is never recreated here. To switch tabs or after the tab is reloaded, display
-/// another instance with `.id(ObjectIdentifier(webView))`, so that SwiftUI calls `makeNSView` again instead of reusing
+/// another instance with `.id(ObjectIdentifier(pageView))`, so that SwiftUI calls `makeNSView` again instead of reusing
 /// the old view. The container takes the web view only at creation and gives it up only if it still holds it: when the
 /// page goes to another window (several windows on a Space), the order in which the two windows update doesn't matter.
 public struct WebView: NSViewRepresentable {
-    public let webView: WKWebView
+    public let pageView: NSView
     /// Recipient of the sidebar items dropped on the page (split view); nil: refused.
     public var sidebarDropTarget: (any SidebarItemDropTarget)?
     /// Translation sessions of the window, for the page menu (task 9.3).
@@ -19,30 +20,33 @@ public struct WebView: NSViewRepresentable {
     public var noteQuotes: (any NoteQuoteReceiving)?
 
     public init(
-        webView: WKWebView,
+        pageView: NSView,
         sidebarDropTarget: (any SidebarItemDropTarget)? = nil,
         translationHost: (any PageTranslationHosting)? = nil,
         noteQuotes: (any NoteQuoteReceiving)? = nil,
     ) {
-        self.webView = webView
+        self.pageView = pageView
         self.sidebarDropTarget = sidebarDropTarget
         self.translationHost = translationHost
         self.noteQuotes = noteQuotes
     }
 
     public func makeNSView(context _: Context) -> TabWebContainer {
-        update(webView)
-        return TabWebContainer(webView: webView)
+        update(pageView)
+        return TabWebContainer(pageView: pageView)
     }
 
     public func updateNSView(_: TabWebContainer, context _: Context) {
-        update(webView)
+        update(pageView)
     }
 
-    private func update(_ webView: WKWebView) {
-        (webView as? BrowserWebView)?.sidebarDropTarget = sidebarDropTarget
-        (webView as? BrowserWebView)?.translationHost = translationHost
-        (webView as? BrowserWebView)?.noteQuotes = noteQuotes
+    private func update(_ pageView: NSView) {
+        guard let webView = pageView as? BrowserWebView else {
+            return
+        }
+        webView.sidebarDropTarget = sidebarDropTarget
+        webView.translationHost = translationHost
+        webView.noteQuotes = noteQuotes
     }
 
     public static func dismantleNSView(_ container: TabWebContainer, coordinator _: ()) {
@@ -50,15 +54,15 @@ public struct WebView: NSViewRepresentable {
     }
 }
 
-/// AppKit parent of a tab's web view in a card.
+/// AppKit parent of a tab's page view in a card.
 public final class TabWebContainer: NSView {
-    public let webView: WKWebView
+    public let pageView: NSView
 
-    public init(webView: WKWebView) {
-        self.webView = webView
+    public init(pageView: NSView) {
+        self.pageView = pageView
         super.init(frame: .zero)
-        webView.frame = bounds
-        addSubview(webView)
+        pageView.frame = bounds
+        addSubview(pageView)
     }
 
     @available(*, unavailable)
@@ -66,14 +70,14 @@ public final class TabWebContainer: NSView {
         nil
     }
 
-    /// Removes the web view if it is still here (not taken by another window, the peek or a mini window).
+    /// Removes the page view if it is still here (not taken by another window, the peek or a mini window).
     public func release() {
-        if webView.superview === self {
-            webView.removeFromSuperview()
+        if pageView.superview === self {
+            pageView.removeFromSuperview()
         }
     }
 
-    /// The web view follows the container's size as long as it is in it.
+    /// The page view follows the container's size as long as it is in it.
     override public func setFrameSize(_ newSize: NSSize) {
         super.setFrameSize(newSize)
         fitWebView()
@@ -85,8 +89,8 @@ public final class TabWebContainer: NSView {
     }
 
     private func fitWebView() {
-        if webView.superview === self, webView.frame != bounds {
-            webView.frame = bounds
+        if pageView.superview === self, pageView.frame != bounds {
+            pageView.frame = bounds
         }
     }
 }
