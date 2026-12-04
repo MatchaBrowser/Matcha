@@ -110,14 +110,14 @@ struct PageCard: View {
         } else if let tab, let noteID = tab.noteID {
             // A note in a tab (task 12.5): its editor, never a web view.
             NoteTabView(tab: tab, noteID: noteID, activate: activate)
-        } else if let tab, tab.url != nil, let webView = tab.webView {
+        } else if let tab, tab.url != nil, let pageView = tab.pageView {
             WebView(
-                webView: webView,
+                pageView: pageView,
                 sidebarDropTarget: sidebarDropTarget,
                 translationHost: translationHost,
                 noteQuotes: windowModel?.notesPanel,
             )
-            .id(ObjectIdentifier(webView))
+            .id(ObjectIdentifier(pageView))
             // Tab woken from sleep (task 5.6): its snapshot, while the page reloads. It is there from the first
             // render (no blank page) and fades out.
             .overlay {

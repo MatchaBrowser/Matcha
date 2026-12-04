@@ -8,6 +8,7 @@ excluded:
   - build
   - DerivedData
   - Packages/MatchaCore/.build
+  - Packages/MatchaEngineCEF/.build
 
 # Formatting belongs to SwiftFormat, which adds trailing commas.
 disabled_rules:
@@ -80,14 +81,24 @@ custom_rules:
       - doccomment
       - string
     message: "SwiftUI hors de l'interface : le cœur et Shared/ restent sans vue, l'interface est dans Features/ et App/ (CLAUDE.md)"
-  # Engine independence (phase 14): MatchaCore and MatchaShared talk to an engine contract (`Browser/Engine/`);
-  # WebKit, its first adapter, is the MatchaEngineWebKit target (its WebKit/ folders, and AppKit/ for its Mac side). The
-  # package's targets already refuse it (no WebKit there); the rule says why, at once.
-  webkit_outside_engine_folders:
+  # Engine independence (phases 14 and 15): MatchaCore and MatchaShared talk to an engine contract (`Browser/Engine/`);
+  # each engine is a target of the package (MatchaEngineWebKit, later MatchaEngineCEF…), whose types the core never
+  # names. The package's targets already refuse an engine's module; the rule says why, at once, and catches its type
+  # names (WebKit's `WK…`, CEF's `Cef…` and `cef_…`).
+  engine_outside_engine_targets:
     included: '/Packages/MatchaCore/Sources/(MatchaCore|MatchaShared)/'
-    regex: '\bimport WebKit\b|\bWK[A-Z][A-Za-z]+\b'
+    regex: '\bimport (WebKit|CEF[A-Za-z]*|GeckoView)\b|\bWK[A-Z][A-Za-z]+\b|\bCef[A-Z][A-Za-z]+\b|\bcef_[a-z0-9_]+\b'
     excluded_match_kinds:
       - comment
       - doccomment
       - string
-    message: "WebKit dans le cœur ou Shared/ : passer par le contrat du moteur (Browser/Engine/), l'adaptateur dans un dossier WebKit/ (CLAUDE.md)"
+    message: "Moteur dans le cœur ou Shared/ : passer par le contrat du moteur (Browser/Engine/), l'adaptateur dans la cible du moteur (MatchaEngineWebKit, MatchaEngineCEF…) (CLAUDE.md)"
+  # The app's scripts post through the neutral bridge (`window.__matcha`, task 15.0) that each engine defines; an
+  # engine's own JavaScript API stays in its adapter.
+  engine_javascript_outside_engine_folders:
+    # The app's own folders, named so that a checkout in a folder called Matcha (the CI's) doesn't match everything.
+    included: '/(Packages/MatchaCore/Sources/(MatchaCore|MatchaShared)|Matcha/(App|Features|Resources))/'
+    regex: 'window\.webkit\b|\bwebkit\.messageHandlers\b|\bmessageHandlers\b'
+    match_kinds:
+      - string
+    message: "JavaScript d'un moteur dans le cœur, Shared/ ou l'app : les scripts de l'app passent par window.__matcha (PageScriptBridge, tâche 15.0)"

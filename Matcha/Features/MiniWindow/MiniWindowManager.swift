@@ -37,8 +37,8 @@ final class MiniWindowManager {
     /// Reopens the closed main window; provided by it when it appears.
     @ObservationIgnored var openMainWindow: (@MainActor () -> Void)?
 
-    /// WebKit configuration of a new page, for its profile's store (replaced in tests).
-    @ObservationIgnored var makeConfiguration: @MainActor (WKWebsiteDataStore) -> WKWebViewConfiguration
+    /// What a new page is made from, for its profile (the session's engine; replaced in tests).
+    @ObservationIgnored var makeConfiguration: @MainActor (any BrowserProfile) -> any BrowserPageConfiguration
     /// Shows a panel and activates the app (replaced in tests: no panel on screen).
     @ObservationIgnored var present: @MainActor (MiniWindowPanel) -> Void = MiniWindowManager.presentOnScreen
     /// Usable area of the screen where to open a mini window: that of the pointer.
@@ -53,7 +53,7 @@ final class MiniWindowManager {
     init(session: BrowserSession, defaults: UserDefaults?) {
         self.session = session
         coordinator = session.services.makeCoordinator()
-        makeConfiguration = { [pages = session.services.pages] in pages.makeConfiguration(websiteDataStore: $0) }
+        makeConfiguration = { [engine = session.services.engine] in engine.makeConfiguration(for: $0) }
         self.defaults = defaults
         lastMainSpaceID = defaults?.string(forKey: WindowModel.currentSpaceKey).flatMap(UUID.init(uuidString:))
         coordinator.tabHost = self
@@ -107,8 +107,8 @@ final class MiniWindowManager {
         windows.first { $0.tab === tab }
     }
 
-    func window(for webView: WKWebView) -> MiniWindowController? {
-        windows.first { $0.tab.webView === webView }
+    func window(for pageView: NSView) -> MiniWindowController? {
+        windows.first { $0.tab.pageView === pageView }
     }
 
     // MARK: Opening
@@ -119,7 +119,7 @@ final class MiniWindowManager {
     @discardableResult
     func openNew(loading url: URL? = nil, source: Source, isFromAnotherApp: Bool = false) -> MiniWindowController {
         let profile = displayedSpace.record.profile
-        let tab = BrowserTab(configuration: makeConfiguration(session.dataStore(for: profile)))
+        let tab = BrowserTab(configuration: makeConfiguration(session.engineProfile(for: profile)))
         let controller = show(tab, profileID: profile?.id)
         if let url {
             tab.load(url, isFromAnotherApp: isFromAnotherApp)

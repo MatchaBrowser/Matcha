@@ -10,10 +10,12 @@ public final class FakePageScripts: PageScriptInstalling {
     private var handlers: [String: any PageScriptMessageHandler] = [:]
     private var replyingHandlers: [String: any PageScriptReplyingHandler] = [:]
 
+    public init() {}
+
     /// Scripts of a tab's pages: the app's (`TabPageScripts`), as every engine installs them.
     public static func forTabs() -> FakePageScripts {
         let scripts = FakePageScripts()
-        TabPageScripts.install(in: scripts)
+        TabPageScripts.install(in: scripts, capabilities: FakeBrowserEngine.capabilities)
         return scripts
     }
 

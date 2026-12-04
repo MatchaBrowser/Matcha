@@ -48,7 +48,7 @@ public enum PageNotificationScript {
 
     public static let worldSource = """
     (() => {
-        const handler = window.webkit?.messageHandlers?.\(handlerName);
+        const handler = \(PageScriptBridge.recipient(handlerName));
         if (!handler) {
             return;
         }
@@ -82,7 +82,7 @@ public enum PageNotificationScript {
                     reply(permission());
                     break;
                 }
-                handler.postMessage({ type: 'request' }).then((answer) => {
+                handler.request({ type: 'request' }).then((answer) => {
                     if (answer === 'granted' || answer === 'denied') {
                         states[origin] = answer;
                     }
@@ -94,7 +94,7 @@ public enum PageNotificationScript {
                     reply(false);
                     break;
                 }
-                handler.postMessage({
+                handler.request({
                     type: 'show',
                     id: String(message.id),
                     title: String(message.title),
@@ -104,7 +104,7 @@ public enum PageNotificationScript {
                 }).then((ok) => reply(ok === true), () => reply(false));
                 break;
             case 'close':
-                handler.postMessage({ type: 'close', id: String(message.id) }).catch(() => {});
+                handler.post({ type: 'close', id: String(message.id) });
                 break;
             default:
                 reply(null);

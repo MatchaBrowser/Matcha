@@ -23,7 +23,7 @@ public enum PageAudioScript {
 
     public static let source = """
     (() => {
-        const handler = window.webkit?.messageHandlers?.\(handlerName);
+        const handler = \(PageScriptBridge.recipient(handlerName));
         if (!handler) {
             return;
         }
@@ -48,7 +48,7 @@ public enum PageAudioScript {
                 }
             }
             if (now || now !== audible) {
-                handler.postMessage({ frame, audible: now });
+                handler.post({ frame, audible: now });
             }
             audible = now;
             if (audible && !heartbeat) {
@@ -79,7 +79,7 @@ public enum PageAudioScript {
                 clearInterval(heartbeat);
                 heartbeat = 0;
             }
-            handler.postMessage({ frame, audible: false, gone: true });
+            handler.post({ frame, audible: false, gone: true });
         }, true);
         window.addEventListener('pageshow', (event) => {
             if (event.persisted) {

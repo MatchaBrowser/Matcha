@@ -25,13 +25,13 @@ public extension VaultFillScript {
         };
         const send = (login) => {
             pending = null;
-            handler.postMessage({ type: 'submitted', username: login.username, password: login.password, isSignup: login.isSignup });
+            handler.post({ type: 'submitted', username: login.username, password: login.password, isSignup: login.isSignup });
         };
         const rememberUsername = () => {
             const user = loneUsername();
             if (user?.value) {
                 remembered = user.value.slice(0, 512);
-                handler.postMessage({ type: 'username', username: remembered });
+                handler.post({ type: 'username', username: remembered });
             }
         };
         let watching = null;

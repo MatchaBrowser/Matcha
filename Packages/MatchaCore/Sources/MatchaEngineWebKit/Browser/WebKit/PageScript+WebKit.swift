@@ -11,15 +11,16 @@ public extension ScriptWorld {
 
 public extension WKUserScript {
     convenience init(_ script: PageScript) {
-        let world: WKContentWorld = switch script.world {
-        case let .app(world): world.contentWorld
-        case .page: .page
+        // The app's worlds get the bridge to their recipients (`PageScriptBridge`), the page's never.
+        let (world, source): (WKContentWorld, String) = switch script.world {
+        case let .app(world): (world.contentWorld, WebKitScriptBridge.prefixed(script.source))
+        case .page: (.page, script.source)
         }
         let time: WKUserScriptInjectionTime = switch script.injection {
         case .documentStart: .atDocumentStart
         case .documentEnd: .atDocumentEnd
         }
-        self.init(source: script.source, injectionTime: time, forMainFrameOnly: script.mainFrameOnly, in: world)
+        self.init(source: source, injectionTime: time, forMainFrameOnly: script.mainFrameOnly, in: world)
     }
 }
 
@@ -63,7 +64,12 @@ extension WKWebView: PageScriptRunning {
             }
             info = handle
         }
-        return try await callAsyncJavaScript(body, arguments: arguments, in: info, contentWorld: world.contentWorld)
+        return try await callAsyncJavaScript(
+            WebKitScriptBridge.prefixed(body),
+            arguments: arguments,
+            in: info,
+            contentWorld: world.contentWorld,
+        )
     }
 }
 

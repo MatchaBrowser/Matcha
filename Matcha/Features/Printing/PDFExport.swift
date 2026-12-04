@@ -7,13 +7,13 @@ import OSLog
 import UniformTypeIdentifiers
 import WebKit
 
-/// “Export as PDF…” (task 5.4): the whole frontmost page, in one piece (`createPDF`, without splitting into sheets:
+/// “Export as PDF…” (task 5.4): the whole frontmost page, in one piece (`BrowserPage.pdfData`, without splitting into sheets:
 /// for pages, “Print…” then “PDF”). The save panel opens as a sheet on the page's window, with the page's title as
 /// name; the PDF is created only once the location is chosen. An error is shown in an alert.
 @MainActor
 enum PDFExport {
     static func start(for page: BrowserTab) {
-        guard let webView = page.webView, let window = webView.window, window.attachedSheet == nil else {
+        guard let webPage = page.webPage, let window = page.pageView?.window, window.attachedSheet == nil else {
             NSSound.beep()
             return
         }
@@ -26,13 +26,13 @@ enum PDFExport {
             guard await panel.beginSheetModal(for: window) == .OK, let destination = panel.url else {
                 return
             }
-            await export(webView, to: destination, window: window)
+            await export(webPage, to: destination, window: window)
         }
     }
 
-    private static func export(_ webView: WKWebView, to destination: URL, window: NSWindow) async {
+    private static func export(_ webPage: any BrowserPage, to destination: URL, window: NSWindow) async {
         do {
-            let data = try await webView.pdf()
+            let data = try await webPage.pdfData()
             try PageExportFile.write(data, to: destination)
             Logger.browser.info("Page exported as PDF (\(data.count, privacy: .public) bytes)")
         } catch {

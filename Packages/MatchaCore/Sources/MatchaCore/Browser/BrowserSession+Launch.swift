@@ -84,7 +84,7 @@ extension BrowserSession {
     /// Deletes the files of store `name` (`<name>.store`, `-shm`, `-wal`) in Application Support.
     private static func deleteStore(named name: String) {
         let manager = FileManager.default
-        guard let directory = manager.urls(for: .applicationSupportDirectory, in: .userDomainMask).first,
+        guard let directory = AppDirectories.applicationSupport,
               let files = try? manager.contentsOfDirectory(atPath: directory.path)
         else {
             return

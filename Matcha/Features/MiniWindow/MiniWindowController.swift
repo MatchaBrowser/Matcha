@@ -54,9 +54,9 @@ final class MiniWindowController: NSObject, Identifiable {
 
     /// Shows the page's web view (created on the first load).
     func showWebView() {
-        if let webView = tab.webView {
-            (webView as? BrowserWebView)?.translationHost = translationHost
-            container.attach(webView)
+        if let pageView = tab.pageView {
+            (pageView as? BrowserWebView)?.translationHost = translationHost
+            container.attach(pageView)
         }
     }
 

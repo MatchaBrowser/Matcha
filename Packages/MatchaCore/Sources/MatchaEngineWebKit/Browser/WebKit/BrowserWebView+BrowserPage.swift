@@ -110,6 +110,10 @@ extension BrowserWebView: BrowserPage {
         evaluateJavaScript(BrowserTab.deselectScript, in: nil, in: .defaultClient)
     }
 
+    public var platformView: AnyObject {
+        self
+    }
+
     public var hostWindow: AnyObject? {
         window
     }
@@ -136,3 +140,5 @@ extension BrowserWebView: BrowserPage {
         try await pdf(configuration: WKPDFConfiguration())
     }
 }
+
+extension BrowserWebView: EnginePageView {}

@@ -46,8 +46,8 @@ final class PopupWindowManager: PopupWindowHosting {
         windows.first { $0.tab === page }
     }
 
-    func window(for webView: WKWebView) -> PopupWindowController? {
-        windows.first { $0.tab.webView === webView }
+    func window(for pageView: NSView) -> PopupWindowController? {
+        windows.first { $0.tab.pageView === pageView }
     }
 
     /// True if a window opened by `page` is still open: `page` must not be suspended (task 5.6), otherwise
@@ -69,8 +69,8 @@ final class PopupWindowManager: PopupWindowHosting {
     @discardableResult
     func show(_ tab: BrowserTab, features: PopupWindowFeatures, opener: PopupOpener) -> PopupWindowController {
         tab.delegate = coordinator
-        // Web view created before the window, with its delegate: the container shows it from the opening.
-        tab.makeWebViewIfNeeded()
+        // Page created before the window, with its delegate: the container shows it from the opening.
+        tab.makePageViewIfNeeded()
         let controller = PopupWindowController(
             tab: tab,
             opener: opener,

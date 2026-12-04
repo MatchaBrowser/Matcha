@@ -1,21 +1,5 @@
 import Foundation
 
-/// What an engine offers beyond what every engine must (the contract): the app leaves out what its engine can't do.
-public nonisolated struct BrowserEngineCapabilities: Equatable, Sendable {
-    /// Web extensions (`WKWebExtension` for WebKit, task 14.8).
-    public var webExtensions: Bool
-    /// Format of the blocker's rules it compiles; nil: no blocker (task 6.2).
-    public var contentRuleFormat: ContentRuleFormat?
-
-    public init(
-        webExtensions: Bool,
-        contentRuleFormat: ContentRuleFormat? = nil,
-    ) {
-        self.webExtensions = webExtensions
-        self.contentRuleFormat = contentRuleFormat
-    }
-}
-
 /// An engine (WebKit, and later others): makes the profiles (each one's website data) and what the pages of a profile
 /// are made from (the app's scripts and schemes, the engine's settings). One for the app, chosen in `AppEnvironment`;
 /// the tests make theirs.

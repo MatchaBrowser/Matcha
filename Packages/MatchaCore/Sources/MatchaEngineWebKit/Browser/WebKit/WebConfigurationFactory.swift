@@ -63,7 +63,7 @@ public final class WebConfigurationFactory {
     /// Content controller of a page, with the sound and notification scripts and the translation script's recipient.
     public static func makeUserContentController() -> WKUserContentController {
         let controller = WKUserContentController()
-        TabPageScripts.install(in: controller)
+        TabPageScripts.install(in: controller, capabilities: capabilities)
         madeControllers.add(controller)
         return controller
     }

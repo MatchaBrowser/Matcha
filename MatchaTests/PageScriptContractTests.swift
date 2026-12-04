@@ -54,7 +54,7 @@ struct PageScriptContractTests {
     @Test func `a message reaches the app's recipient with its frame and page`() async throws {
         scripts.receiveMessages(named: "probe", in: world, with: recorder)
         scripts.install(PageScript(
-            source: "window.webkit.messageHandlers.probe.postMessage({ hello: 1 });",
+            source: "__matcha.recipient('probe').post({ hello: 1 });",
             injection: .documentEnd,
             mainFrameOnly: true,
             world: .app(world),
@@ -72,30 +72,31 @@ struct PageScriptContractTests {
     @Test func `the page's world can't reach the app's recipients`() async throws {
         scripts.receiveMessages(named: "probe", in: world, with: recorder)
         try await load()
-        let inPage = try await webView.evaluateJavaScript("typeof window.webkit?.messageHandlers?.probe") as? String
-        #expect(inPage == "undefined")
+        let inPage = try await webView
+            .evaluateJavaScript("typeof window.webkit?.messageHandlers?.probe + ' ' + typeof window.__matcha") as? String
+        #expect(inPage == "undefined undefined")
         let inWorld = try await webView.callScript(
-            "return typeof window.webkit?.messageHandlers?.probe;",
+            "return typeof __matcha.recipient('probe')?.post;",
             arguments: [:],
             in: nil,
             world: world,
         ) as? String
-        #expect(inWorld == "object")
+        #expect(inWorld == "function")
 
         scripts.stopReceivingMessages(named: "probe", in: world)
         let removed = try await webView.callScript(
-            "return typeof window.webkit?.messageHandlers?.probe;",
+            "return __matcha.recipient('probe') === null;",
             arguments: [:],
             in: nil,
             world: world,
-        ) as? String
-        #expect(removed == "undefined")
+        ) as? Bool
+        #expect(removed == true)
     }
 
     @Test func `an answer settles the script's promise, a refusal rejects it`() async throws {
         scripts.receiveMessagesWithReply(named: "ask", in: world, with: recorder)
         try await load()
-        let body = "return await window.webkit.messageHandlers.ask.postMessage('question');"
+        let body = "return await __matcha.recipient('ask').request('question');"
         let answered = try await webView.callScript(body, arguments: [:], in: nil, world: world)
         #expect(answered as? Int == 42)
 
@@ -120,10 +121,11 @@ struct PageScriptContractTests {
 
     @Test func `the WebKit script keeps the time and frames asked`() {
         let script = WKUserScript(PageScript(source: "1;", injection: .documentEnd, mainFrameOnly: true, world: .app(world)))
-        #expect(script.source == "1;")
+        #expect(script.source == WebKitScriptBridge.source + "1;")
         #expect(script.injectionTime == .atDocumentEnd)
         #expect(script.isForMainFrameOnly)
         let page = WKUserScript(PageScript(source: "2;", injection: .documentStart, mainFrameOnly: false, world: .page))
+        #expect(page.source == "2;")
         #expect(page.injectionTime == .atDocumentStart)
         #expect(!page.isForMainFrameOnly)
     }

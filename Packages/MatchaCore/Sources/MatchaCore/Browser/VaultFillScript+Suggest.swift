@@ -35,7 +35,7 @@ public extension VaultFillScript {
             }
             const box = input.getBoundingClientRect();
             suggested = input;
-            handler.postMessage({
+            handler.post({
                 type: 'field', x: box.left, y: box.top, width: box.width, height: box.height,
                 viewportWidth: window.innerWidth, viewportHeight: window.innerHeight,
             });
@@ -43,7 +43,7 @@ public extension VaultFillScript {
         const hide = () => {
             if (suggested) {
                 suggested = null;
-                handler.postMessage({ type: 'fieldDone' });
+                handler.post({ type: 'fieldDone' });
             }
         };
         const withdraw = () => {

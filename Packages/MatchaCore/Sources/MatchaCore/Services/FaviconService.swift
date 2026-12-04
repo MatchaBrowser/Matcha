@@ -10,10 +10,9 @@ public final class FaviconService {
     /// Maximum size of a downloaded icon.
     public nonisolated static let maximumSize = 1_000_000
 
-    /// `Caches/Favicons/` in the app's container.
+    /// `Caches/Favicons/` of the app (`AppDirectories`).
     public nonisolated static var defaultDirectory: URL? {
-        FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first?
-            .appendingPathComponent("Favicons", isDirectory: true)
+        AppDirectories.caches?.appendingPathComponent("Favicons", isDirectory: true)
     }
 
     private let disk: FaviconDiskCache?

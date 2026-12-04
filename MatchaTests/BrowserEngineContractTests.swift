@@ -34,7 +34,11 @@ struct BrowserEngineContractTests {
         #expect(session.engineProfile(for: record) !== first)
     }
 
-    @Test func `the WebKit engine offers web extensions`() {
-        #expect(engine.capabilities.webExtensions)
+    @Test func `the WebKit engine says what it offers`() {
+        let capabilities = engine.capabilities
+        #expect(capabilities.extensionSources == [.appExtension, .package])
+        #expect(capabilities.webExtensions)
+        #expect(capabilities.contentRuleFormat == .webKitJSON)
+        #expect(capabilities.isolatedWorlds && capabilities.webInspector && capabilities.pdfExport && capabilities.printing)
     }
 }
