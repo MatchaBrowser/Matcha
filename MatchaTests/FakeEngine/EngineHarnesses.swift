@@ -17,21 +17,6 @@ nonisolated enum EngineKind: String, CaseIterable, Sendable, CustomTestStringCon
     }
 }
 
-/// What a contract test needs from an engine beyond the contract: showing a document, a page's own navigation, a
-/// script posting from a world.
-@MainActor
-protocol EngineHarness {
-    var engine: any BrowserEngine { get }
-    /// What the tabs' pages are made from.
-    func makeConfiguration() -> any BrowserPageConfiguration
-    /// Shows a document at `address`, titled `title`, in the tab's page, and waits until it is displayed.
-    func show(_ address: URL, title: String, in tab: BrowserTab) async throws
-    /// The page itself starts loading `address` (a link, a script), which never finishes.
-    func startPageNavigation(to address: URL, in tab: BrowserTab) async throws
-    /// A script of `world` in the page's main frame posts `body` to `name`; for an answering recipient, its answer.
-    func post(_ body: String, to name: String, from world: PageScript.World, in page: any BrowserPage) async throws -> Any?
-}
-
 @MainActor
 func makeHarness(_ kind: EngineKind) -> any EngineHarness {
     switch kind {
@@ -43,6 +28,8 @@ func makeHarness(_ kind: EngineKind) -> any EngineHarness {
 @MainActor
 struct FakeEngineHarness: EngineHarness {
     private let fake = FakeBrowserEngine()
+    let address = testURL("https://contract.example:8443/page")
+    let pendingAddress = testURL("https://contract.example:8443/next")
 
     var engine: any BrowserEngine {
         fake
@@ -98,6 +85,8 @@ final class StallingSchemeHandler: NSObject, WKURLSchemeHandler {
 @MainActor
 struct WebKitEngineHarness: EngineHarness {
     private let factory = WebConfigurationFactory()
+    let address = testURL("https://contract.example:8443/page")
+    let pendingAddress = testURL("\(StallingSchemeHandler.scheme)://contract.example/next")
 
     var engine: any BrowserEngine {
         factory

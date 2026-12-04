@@ -43,6 +43,7 @@ let package = Package(
                 .copy("Resources/Blocklists"),
                 .copy("Resources/PublicSuffix"),
                 .copy("Resources/Wordlists"),
+                .copy("Resources/Scriptlets"),
             ],
             swiftSettings: settings,
         ),

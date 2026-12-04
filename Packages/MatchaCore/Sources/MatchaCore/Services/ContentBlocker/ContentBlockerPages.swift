@@ -35,6 +35,15 @@ public struct ContentBlockerPages {
         pages.values.count { $0.scripts != nil }
     }
 
+    public func isTracked(_ page: any BrowserPage) -> Bool {
+        pages[ObjectIdentifier(page.pageScripts)]?.scripts === page.pageScripts
+    }
+
+    /// True if the lists are on the page of `scripts`.
+    public func hasLists(_ scripts: any PageScriptInstalling) -> Bool {
+        pages[ObjectIdentifier(scripts)].map { $0.scripts === scripts && $0.hasLists } ?? false
+    }
+
     /// Tracks (or updates) `page`, which is about to show a document from `site`; returns its key.
     public mutating func track(_ page: any BrowserPage, site: String?, scope: ContentBlockerScope?) -> ObjectIdentifier {
         let scripts = page.pageScripts

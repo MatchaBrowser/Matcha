@@ -132,13 +132,21 @@ bool Client::OnBeforePopup(CefRefPtr<CefBrowser> browser,
   windowInfo.SetAsChild(CAST_NSVIEW_TO_CEF_WINDOW_HANDLE(popup),
                         CefRect(0, 0, static_cast<int>(NSWidth(popup.bounds)), static_cast<int>(NSHeight(popup.bounds))));
   windowInfo.runtime_style = CEF_RUNTIME_STYLE_ALLOY;
+  [popup client]->AwaitBrowser(popup);
   client = [popup client];
   return false;
 }
 
 bool Client::DoClose(CefRefPtr<CefBrowser> browser) {
   if (closing_ || IsQuitting()) {
-    return false;
+    // Never false: CEF would then close the app's window around the page. Without its view, the browser ends by itself.
+    // Not on the main queue, which doesn't run while the app quits from one of its blocks.
+    NSView* host = CAST_CEF_WINDOW_HANDLE_TO_NSVIEW(browser->GetHost()->GetWindowHandle());
+    CFRunLoopPerformBlock(CFRunLoopGetMain(), kCFRunLoopCommonModes, ^{
+      [host removeFromSuperview];
+    });
+    CFRunLoopWakeUp(CFRunLoopGetMain());
+    return true;
   }
   // `window.close()`: the app decides, and closes the page itself if it agrees.
   [view_.events browserRequestsClose];

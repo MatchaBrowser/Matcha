@@ -63,6 +63,10 @@ jobs:
           "$tools/swiftformat" --version
           "$tools/swiftlint" version
 
+      - name: CMake
+        # The helper apps of the Chromium version (scripts/embed-cef.sh).
+        run: command -v cmake || brew install cmake
+
       - name: Vérifications
         # No signing team on GitHub's machines: signed to run locally only. The unit tests run one at a time
         # (scripts/check.sh, review TS1). MATCHA_CHECK_RELEASE: the configuration of the published images is built

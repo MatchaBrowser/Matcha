@@ -8,6 +8,8 @@ namespace mcef {
 
 /// From any thread.
 void ScheduleWork(int64_t delay_ms);
+/// CEF's work is running: the caller is called by CEF.
+bool IsWorking();
 /// The pump stops: no more work is done (before CefShutdown).
 void StopPump();
 

@@ -1,7 +1,7 @@
 #!/bin/bash
 # Every check a task must pass (CLAUDE.md, audit C7), in one command: formatting, lint, Debug build without any
 # warning, translations, the scripts' tests, unit tests (their targets without warning either). Run locally before
-# each commit, and by GitHub Actions on each push (.github/workflows/check.yml).
+# each commit, and by GitHub Actions on each push (.github/workflows/check.yml). The Chromium version too (task 15.8).
 #
 #   scripts/check.sh            checks everything, changes nothing
 #   scripts/check.sh --fix      formats the code first (swiftformat), then checks
@@ -212,5 +212,32 @@ if warnings_of "$LOGS/tests.log"; then
     exit 1
 fi
 echo "✓ tests unitaires"
+
+step "Version Chromium : compilation sans avertissement, tests du moteur"
+# CEF is downloaded into build/cef the first time (scripts/fetch-cef.sh); its helpers need cmake.
+command -v cmake > /dev/null || {
+    echo "✗ cmake manque (brew install cmake)"
+    exit 1
+}
+xcodebuild -project Matcha.xcodeproj -scheme "Matcha Chromium" -configuration Debug -destination "$DESTINATION" \
+    -derivedDataPath build ${FLAGS[@]+"${FLAGS[@]}"} build > "$LOGS/chromium.log" 2>&1 || {
+    grep -E "error:" "$LOGS/chromium.log" | sort -u
+    echo "✗ compilation de la version Chromium en échec (journal : $LOGS/chromium.log)"
+    exit 1
+}
+if warnings_of "$LOGS/chromium.log"; then
+    echo "✗ avertissements dans la version Chromium (journal : $LOGS/chromium.log)"
+    exit 1
+fi
+scripts/test-cef.sh > "$LOGS/chromium-tests.log" 2>&1 || {
+    grep -E "✘|error:|Fatal error|Segmentation" "$LOGS/chromium-tests.log" | sort -u | awk 'NR <= 40' || true
+    echo "✗ tests de la version Chromium en échec (journal : $LOGS/chromium-tests.log)"
+    exit 1
+}
+if grep -E "/Packages/.*warning: " "$LOGS/chromium-tests.log" | sort -u | grep .; then
+    echo "✗ avertissements dans les tests de la version Chromium (journal : $LOGS/chromium-tests.log)"
+    exit 1
+fi
+echo "✓ version Chromium (contrat du moteur, profils, bloqueur)"
 
 printf '\n✓ Tout est en ordre.\n'

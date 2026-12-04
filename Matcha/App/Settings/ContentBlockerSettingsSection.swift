@@ -5,7 +5,7 @@ import MatchaShared
 import SwiftUI
 
 /// Settings > Privacy: the ad and tracker blocker (task 6.2). The global setting (disabled as long as no list is
-/// ready), then each installed list: name, version, rule count, compilation date. The excepted sites and the list
+/// ready), then the installed lists, folded: name, version, rule count, compilation date. The excepted sites and the list
 /// credits follow in their own sections.
 struct ContentBlockerSettingsSection: View {
     @Bindable var service: ContentBlockerService
@@ -18,9 +18,21 @@ struct ContentBlockerSettingsSection: View {
             .disabled(!service.hasLists)
             .accessibilityIdentifier("contentBlockerEnabledToggle")
             if service.hasLists {
-                ForEach(service.installedLists) { list in
-                    row(list)
+                DisclosureGroup {
+                    PrivacySiteList(
+                        items: service.installedLists,
+                        empty: Text(verbatim: ""),
+                        rowHeight: PrivacySiteListLayout.tallRowHeight,
+                        row: row,
+                    )
+                } label: {
+                    LabeledContent {
+                        rules(service.installedLists.reduce(0) { $0 + $1.record.ruleCount })
+                    } label: {
+                        Text("Blocklists", comment: "Settings > Privacy: unfolds the lists of the content blocker")
+                    }
                 }
+                .accessibilityIdentifier("contentBlockerListsDisclosure")
             } else {
                 Group {
                     if service.state == .loading {
@@ -49,11 +61,15 @@ struct ContentBlockerSettingsSection: View {
         }
     }
 
+    private func rules(_ count: Int) -> some View {
+        Text("\(count) rules", comment: "Settings > Privacy: number of rules of a blocklist")
+            .monospacedDigit()
+    }
+
     private func row(_ list: ContentBlockerService.InstalledList) -> some View {
         let compiledAt = list.record.compiledAt.formatted(date: .abbreviated, time: .shortened)
         return LabeledContent {
-            Text("\(list.record.ruleCount) rules", comment: "Settings > Privacy: number of rules of a blocklist")
-                .monospacedDigit()
+            rules(list.record.ruleCount)
         } label: {
             Text(verbatim: list.entry.name)
             Text(

@@ -26,6 +26,7 @@ foreach(_suffix_list ${CEF_HELPER_APP_SUFFIXES})
   file(WRITE ${_helper_info_plist} ${_plist_contents})
   add_executable(${_helper_target} MACOSX_BUNDLE helper_main.cc)
   SET_EXECUTABLE_TARGET_PROPERTIES(${_helper_target})
+  target_include_directories(${_helper_target} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../Sources/CEFBridge")
   add_dependencies(${_helper_target} libcef_dll_wrapper)
   target_link_libraries(${_helper_target} libcef_dll_wrapper ${CEF_STANDARD_LIBS})
   set_target_properties(${_helper_target} PROPERTIES

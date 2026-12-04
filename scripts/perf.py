@@ -1,5 +1,5 @@
 """Measures what Matcha uses (task 11.1): processor and memory of each process working for it, its own and those of
-WebKit (pages, extensions, network, graphics and media) or of macOS (video decoding, audio…), with their total.
+WebKit or Chromium (pages, extensions, network, graphics and media) or of macOS (video decoding, audio…), with their total.
 
     python3 -I scripts/perf.py                  one measure
     python3 -I scripts/perf.py --watch 5        one measure every 5 seconds, until ⌃C
@@ -27,7 +27,8 @@ import tempfile
 import time
 from dataclasses import dataclass, field
 
-APP_BUNDLE = "com.matchabrowser.matcha"
+# The WebKit version and the Chromium one.
+APP_BUNDLES = {"com.matchabrowser.matcha", "com.matchabrowser.matcha.chromium"}
 
 # Groups shown, in this order: key (written in the CSV files) and title.
 GROUPS = [
@@ -44,6 +45,10 @@ WEBKIT_KINDS = {
     "com.apple.WebKit.Networking": "network",
     "com.apple.WebKit.GPU": "gpu",
 }
+# Group of Chromium's processes, by the end of their executable's name; the others are services, told apart by their
+# arguments (`chromium_services`).
+CHROMIUM_KINDS = {" Helper (Renderer)": "pages", " Helper (GPU)": "gpu"}
+CHROMIUM_SERVICE = re.compile(r"^\s*(?P<pid>\d+) .*--utility-sub-type=(?P<service>\S+)")
 # What the services macOS starts for the app do, for those LaunchServices gives no name.
 SERVICES = {
     "VTDecoderXPCService": "décodage vidéo",
@@ -105,7 +110,7 @@ def parse_listing(text):
 
 def instance(entries, pid=None):
     """The Matcha to measure: the only one open, or the one with this PID."""
-    apps = [entry for entry in entries if entry.bundle == APP_BUNDLE and entry.pid]
+    apps = [entry for entry in entries if entry.bundle in APP_BUNDLES and entry.pid]
     if pid is not None:
         apps = [app for app in apps if app.pid == pid]
         if not apps:
@@ -178,6 +183,9 @@ def processor_of(pids, run):
 def kind_of(pid, executable, name, app):
     if pid == app.pid:
         return "app"
+    for ending, kind in CHROMIUM_KINDS.items():
+        if executable.endswith(ending):
+            return kind
     kind = WEBKIT_KINDS.get(executable, "other")
     # WebKit names the process of an extension after the extension, those of the pages after the app.
     if kind == "pages" and name and app.name not in name:
@@ -192,6 +200,12 @@ def display_name(executable, name):
     return f"{executable} ({service})" if service else executable
 
 
+def chromium_services(text):
+    """Service of each of Chromium's processes that is one ("network.mojom.NetworkService"), from `ps -o pid=,args=`."""
+    matches = filter(None, map(CHROMIUM_SERVICE.match, text.splitlines()))
+    return {int(match["pid"]): match["service"] for match in matches}
+
+
 def measure(run=run_tool, pid=None):
     entries = parse_listing(run(["lsappinfo", "list"]))
     app = instance(entries, pid)
@@ -200,6 +214,9 @@ def measure(run=run_tool, pid=None):
     # A process that ended in between is left out.
     members = [member for member in members if member in executables]
     names = {entry.pid: entry.name for entry in entries if entry.pid}
+    services = {}
+    if any(executable.endswith(" Helper") for executable in executables.values()):
+        services = chromium_services(run(["ps", "-ww", "-o", "pid=,args=", "-p", ",".join(map(str, members))]))
     memory = memory_of(members, run)
     processor = processor_of(members, run)
     processes = []
@@ -207,7 +224,11 @@ def measure(run=run_tool, pid=None):
         executable, name = executables[member], names.get(member)
         footprint, peak = memory.get(member, (None, None))
         kind = kind_of(member, executable, name, app)
-        processes.append(Process(member, display_name(executable, name), kind, processor.get(member), footprint, peak))
+        label = display_name(executable, name)
+        if service := services.get(member):
+            kind = "network" if "NetworkService" in service else kind
+            label = f"{label} ({service.rsplit('.', 1)[-1]})"
+        processes.append(Process(member, label, kind, processor.get(member), footprint, peak))
     return processes
 
 

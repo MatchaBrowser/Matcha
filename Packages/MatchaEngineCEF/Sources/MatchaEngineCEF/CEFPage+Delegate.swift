@@ -7,7 +7,9 @@ import Security
 extension CEFPage: MCEFBrowserDelegate {
     nonisolated func browserAddressDidChange(_ address: String?) {
         MainActor.assumeIsolated {
+            // A document shown, or an address changed by the one displayed (`history.pushState`).
             url = address.flatMap(URL.init(string:))
+            currentHistoryURL = url
             notify(.url)
         }
     }
@@ -25,6 +27,11 @@ extension CEFPage: MCEFBrowserDelegate {
             (self.isLoading, self.canGoBack, self.canGoForward) = (isLoading, canGoBack, canGoForward)
             notify(.isLoading, .canGoBack, .canGoForward)
             if finished {
+                // A load that showed nothing (refused, failed, turned into a download).
+                if url != currentHistoryURL {
+                    url = currentHistoryURL
+                    notify(.url)
+                }
                 // What the connection was is known once the document loaded (its subresources included).
                 readSecurity()
                 events?.pageDidFinish(self)
