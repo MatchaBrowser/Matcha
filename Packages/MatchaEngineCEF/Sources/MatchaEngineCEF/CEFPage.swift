@@ -4,14 +4,17 @@ import Foundation
 import MatchaCore
 import Security
 
-/// A page of CEF: a browser in its own view (`view`), owned by its tab (tasks 15.2 and 15.3). Its events (15.4) and
-/// the app's scripts (15.5) come next.
+/// A page of CEF: a browser in its own view (`view`), owned by its tab (tasks 15.2 to 15.5).
 @MainActor
 final class CEFPage: NSObject, BrowserPage {
     let configuration: CEFPageConfiguration
     let scriptRecipients = PageScriptRecipients()
     /// The page as the window shows it.
     let view: MCEFBrowserView
+    /// The app's scripts in this page.
+    let scriptSession: CEFScriptSession
+    /// Set for a page of the app's own (the notes editor).
+    var appPage: CEFAppPage?
     var url: URL?
     var title: String?
     var isLoading = false
@@ -36,7 +39,14 @@ final class CEFPage: NSObject, BrowserPage {
     init(configuration: CEFPageConfiguration) {
         self.configuration = configuration
         // A window the page asked for: CEF makes its browser in this view (`browserViewForWindow`).
-        view = configuration.makesWindow ? MCEFBrowserView.popup() : MCEFBrowserView(frame: .zero)
+        view = configuration.makesWindow
+            ? MCEFBrowserView.popup()
+            : MCEFBrowserView(frame: .zero, context: (configuration.profile as? CEFProfile)?.context, createsBrowser: true)
+        scriptSession = CEFScriptSession(
+            view: view,
+            scripts: configuration.scripts,
+            storageKeys: (configuration.profile as? CEFProfile)?.storageKeys,
+        )
         super.init()
         view.delegate = self
         view.events = self

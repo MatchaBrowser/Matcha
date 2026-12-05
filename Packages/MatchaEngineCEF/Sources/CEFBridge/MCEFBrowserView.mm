@@ -3,6 +3,7 @@
 #include <cmath>
 
 #include "MCEFClient.h"
+#include "MCEFContext.h"
 #include "include/cef_browser.h"
 #include "include/cef_parser.h"
 
@@ -18,18 +19,20 @@ constexpr double kZoomStep = 1.2;
   NSString* _pendingURL;
   double _zoomFactor;
   BOOL _closed;
+  // The app's scripts are installed: addresses load at once.
+  BOOL _loads;
 }
 
 - (instancetype)initWithFrame:(NSRect)frame {
-  return [self initWithFrame:frame createsBrowser:YES];
+  return [self initWithFrame:frame context:nil createsBrowser:YES];
 }
 
 + (instancetype)popupView {
-  return [[self alloc] initWithFrame:NSZeroRect createsBrowser:NO];
+  return [[self alloc] initWithFrame:NSZeroRect context:nil createsBrowser:NO];
 }
 
 // Without a browser of its own, the view waits for the one CEF makes for a window (`OnBeforePopup`).
-- (instancetype)initWithFrame:(NSRect)frame createsBrowser:(BOOL)createsBrowser {
+- (instancetype)initWithFrame:(NSRect)frame context:(MCEFContext*)context createsBrowser:(BOOL)createsBrowser {
   self = [super initWithFrame:frame];
   if (self) {
     _zoomFactor = 1;
@@ -41,7 +44,10 @@ constexpr double kZoomStep = 1.2;
       // A page in a view of the app is always in Alloy style (CEF's headers, prototype 15.1).
       info.runtime_style = CEF_RUNTIME_STYLE_ALLOY;
       CefBrowserSettings settings;
-      CefBrowserHost::CreateBrowser(info, _client, "about:blank", settings, nullptr, nullptr);
+      _client->AwaitBrowser(self);
+      if (!CefBrowserHost::CreateBrowser(info, _client, "about:blank", settings, nullptr, [context context])) {
+        _client->AwaitBrowser(nil);
+      }
     }
   }
   return self;
@@ -60,14 +66,35 @@ constexpr double kZoomStep = 1.2;
 }
 
 - (void)browserWasCreated {
+  // CEF made its view with the size ours had when the browser was asked for, which a window may have changed since.
+  [self resizeSubviewsWithOldSize:self.bounds.size];
   if (_zoomFactor != 1) {
     self.zoomFactor = _zoomFactor;
   }
+  if (self.delegate != nil) {
+    [self.delegate browserDidStart];
+  } else {
+    [self startLoading];
+  }
+}
+
+- (void)startLoading {
+  _loads = YES;
   if (_pendingURL != nil) {
     NSString* url = _pendingURL;
     _pendingURL = nil;
     [self loadURL:url];
   }
+}
+
+- (void)setRequestFilter:(MCEFRequestFilter)requestFilter {
+  _requestFilter = [requestFilter copy];
+  _client->SetRequestFilter(_requestFilter);
+}
+
+- (void)setResourceProvider:(MCEFResource* (^)(NSString*))resourceProvider {
+  _resourceProvider = [resourceProvider copy];
+  _client->ServeResources(_resourceProvider);
 }
 
 // The keyboard goes to the page: CEF's own view inside this one.
@@ -91,7 +118,8 @@ constexpr double kZoomStep = 1.2;
 }
 
 - (void)loadURL:(NSString*)url {
-  if (auto browser = [self browser]) {
+  auto browser = [self browser];
+  if (browser && _loads) {
     browser->GetMainFrame()->LoadURL(url.UTF8String);
   } else if (!_closed) {
     _pendingURL = [url copy];
@@ -245,21 +273,9 @@ constexpr double kZoomStep = 1.2;
 
 - (void)runDevToolsMethod:(NSString*)method
                parameters:(NSDictionary<NSString*, id>*)parameters
+                  session:(NSString*)session
                completion:(void (^)(NSDictionary<NSString*, id>* _Nullable result))completion {
-  CefRefPtr<CefDictionaryValue> values;
-  if (parameters.count > 0) {
-    NSData* json = [NSJSONSerialization dataWithJSONObject:parameters options:0 error:nil];
-    CefRefPtr<CefValue> parsed = json ? CefParseJSON(json.bytes, json.length, JSON_PARSER_RFC) : nullptr;
-    values = parsed ? parsed->GetDictionary() : nullptr;
-    if (!values) {
-      completion(nil);
-      return;
-    }
-  }
-  _client->RunDevToolsMethod(method.UTF8String, values, ^(NSData* _Nullable result) {
-    id object = result ? [NSJSONSerialization JSONObjectWithData:result options:0 error:nil] : nil;
-    completion([object isKindOfClass:[NSDictionary class]] ? object : nil);
-  });
+  _client->RunDevToolsMethod(method, parameters, session, completion);
 }
 
 @end

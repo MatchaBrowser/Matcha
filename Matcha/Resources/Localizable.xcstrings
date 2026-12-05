@@ -3223,6 +3223,35 @@
         }
       }
     },
+    "Blocklists" : {
+      "comment" : "Settings > Privacy: unfolds the lists of the content blocker",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blockierlisten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listas de bloqueo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listes de blocage"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elenchi di blocco"
+          }
+        }
+      }
+    },
     "Blue" : {
       "comment" : "Folder color swatch",
       "localizations" : {

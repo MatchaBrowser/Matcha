@@ -2,12 +2,20 @@ import CEFBridge
 import Foundation
 import MatchaCore
 
-/// CEF's handle on a frame (`PageFrame.handle`): its identifier.
+/// CEF's handle on a frame (`PageFrame.handle`): the world its message came from, where the app can run functions; or
+/// only its identifier, for a frame reported by CEF itself.
 final class CEFFrameHandle {
     let identifier: String
+    let context: CEFScriptContext?
 
     init(identifier: String) {
         self.identifier = identifier
+        context = nil
+    }
+
+    init(context: CEFScriptContext) {
+        identifier = ""
+        self.context = context
     }
 }
 

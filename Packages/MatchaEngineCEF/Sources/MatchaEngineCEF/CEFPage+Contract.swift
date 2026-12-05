@@ -94,7 +94,7 @@ extension CEFPage {
     /// Runs `expression` in the page and gives its value (JSON values only); nil if it failed.
     private func evaluate(_ expression: String, then completion: @escaping @MainActor (Any?) -> Void) {
         let parameters: [String: Any] = ["expression": expression, "returnByValue": true]
-        view.runDevToolsMethod("Runtime.evaluate", parameters: parameters) { result in
+        view.runDevToolsMethod("Runtime.evaluate", parameters: parameters, session: nil) { result in
             MainActor.assumeIsolated {
                 completion((result?["result"] as? [String: Any])?["value"])
             }
@@ -116,7 +116,7 @@ extension CEFPage {
     // MARK: Capture and PDF
 
     func snapshotVisible(then completion: @escaping @MainActor @Sendable (CGImage?) -> Void) {
-        view.runDevToolsMethod("Page.captureScreenshot", parameters: ["format": "png"]) { result in
+        view.runDevToolsMethod("Page.captureScreenshot", parameters: ["format": "png"], session: nil) { result in
             let image = (result?["data"] as? String)
                 .flatMap { Data(base64Encoded: $0) }
                 .flatMap { CGImageSourceCreateWithData($0 as CFData, nil) }
@@ -128,7 +128,7 @@ extension CEFPage {
     /// The whole page in one PDF page, as WebKit makes it: a sheet the size of the content (CSS pixels at 96 per
     /// inch), without margins.
     func pdfData() async throws -> Data {
-        let metrics = await devTools("Page.getLayoutMetrics", [:])
+        let metrics = await view.devTools("Page.getLayoutMetrics")
         let size = metrics?["cssContentSize"] as? [String: Any]
         let width = (size?["width"] as? Double) ?? visibleSize.width
         let height = (size?["height"] as? Double) ?? visibleSize.height
@@ -138,27 +138,11 @@ extension CEFPage {
             "marginTop": 0, "marginBottom": 0, "marginLeft": 0, "marginRight": 0,
             "printBackground": true,
         ]
-        guard let encoded = await devTools("Page.printToPDF", parameters)?["data"] as? String,
+        guard let encoded = await view.devTools("Page.printToPDF", parameters)?["data"] as? String,
               let data = Data(base64Encoded: encoded)
         else {
             throw CocoaError(.fileWriteUnknown)
         }
         return data
-    }
-
-    /// A DevTools method's result; it crosses the wait as JSON (a dictionary isn't sendable).
-    private func devTools(_ method: String, _ parameters: [String: Any]) async -> [String: Any]? {
-        let json: Data? = await withCheckedContinuation { continuation in
-            view.runDevToolsMethod(method, parameters: parameters) { result in
-                continuation.resume(returning: result.flatMap { try? JSONSerialization.data(withJSONObject: $0) })
-            }
-        }
-        return json.flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }
-    }
-
-    // MARK: Scripts (task 15.5)
-
-    func callScript(_: String, arguments _: [String: Any], in _: PageFrame?, world _: ScriptWorld) async throws -> Any? {
-        nil
     }
 }

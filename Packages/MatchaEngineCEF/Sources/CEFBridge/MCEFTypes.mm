@@ -65,3 +65,34 @@
 }
 
 @end
+
+@implementation MCEFRequest
+
+- (instancetype)initWithURL:(NSString*)url
+                documentURL:(NSString*)documentURL
+                       kind:(NSString*)kind
+                inMainFrame:(BOOL)inMainFrame {
+  self = [super init];
+  if (self) {
+    _url = [url copy];
+    _documentURL = [documentURL copy];
+    _kind = [kind copy];
+    _isInMainFrame = inMainFrame;
+  }
+  return self;
+}
+
+@end
+
+@implementation MCEFResource
+
+- (instancetype)initWithData:(NSData*)data headers:(NSDictionary<NSString*, NSString*>*)headers {
+  self = [super init];
+  if (self) {
+    _data = [data copy];
+    _headers = [headers copy];
+  }
+  return self;
+}
+
+@end

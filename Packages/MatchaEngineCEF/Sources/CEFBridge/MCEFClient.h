@@ -4,6 +4,7 @@
 #import "CEFBridge.h"
 
 #include <map>
+#include <mutex>
 #include <set>
 
 #include "include/cef_client.h"
@@ -39,6 +40,8 @@ class Client : public CefClient,
   CefRefPtr<CefPermissionHandler> GetPermissionHandler() override { return this; }
   CefRefPtr<CefDownloadHandler> GetDownloadHandler() override { return this; }
 
+  /// CEF makes the browser in `view` a little later, without keeping it: kept until then.
+  void AwaitBrowser(MCEFBrowserView* view) { awaited_view_ = view; }
   /// The app closes the browser: CEF may close it, never asking the page's events.
   void WillClose() { closing_ = true; }
   /// `url` was turned into a download by the app: it starts without asking again.
@@ -136,10 +139,11 @@ class Client : public CefClient,
                          CefRefPtr<CefDownloadItem> download_item,
                          CefRefPtr<CefDownloadItemCallback> callback) override;
 
-  /// Runs a DevTools method; `completion` gets its result as JSON, or nil.
-  void RunDevToolsMethod(const std::string& method,
-                         CefRefPtr<CefDictionaryValue> parameters,
-                         void (^completion)(NSData* result));
+  /// Runs a DevTools method in a session (empty: the page's); `completion` gets its result, or nil.
+  void RunDevToolsMethod(NSString* method,
+                         NSDictionary* parameters,
+                         NSString* session,
+                         void (^completion)(NSDictionary* result));
   /// Starts a find; `completion` gets the final count of matches. A find already running ends with no match.
   void Find(const std::string& text, bool backwards, void (^completion)(int matches));
   void StopFinding();
@@ -158,17 +162,35 @@ class Client : public CefClient,
                     const CefRect& selectionRect,
                     int activeMatchOrdinal,
                     bool finalUpdate) override;
-  void OnDevToolsMethodResult(CefRefPtr<CefBrowser> browser,
-                              int message_id,
-                              bool success,
-                              const void* result,
-                              size_t result_size) override;
+  bool OnDevToolsMessage(CefRefPtr<CefBrowser> browser, const void* message, size_t message_size) override;
+
+  // Pages of the app's own (MCEFClient+Resources.mm).
+  void ServeResources(MCEFResource* (^provider)(NSString* url)) { resource_provider_ = [provider copy]; }
+  /// The blocker, changed at any time (MCEFClient+Filter.mm).
+  void SetRequestFilter(MCEFRequestFilter filter);
+  MCEFRequestFilter request_filter();
+  CefRefPtr<CefResourceRequestHandler> GetResourceRequestHandler(CefRefPtr<CefBrowser> browser,
+                                                                 CefRefPtr<CefFrame> frame,
+                                                                 CefRefPtr<CefRequest> request,
+                                                                 bool is_navigation,
+                                                                 bool is_download,
+                                                                 const CefString& request_initiator,
+                                                                 bool& disable_default_handling) override;
 
  private:
   __weak MCEFBrowserView* view_;
+  MCEFBrowserView* awaited_view_ = nil;
   CefRefPtr<CefBrowser> browser_;
   CefRefPtr<CefRegistration> devtools_registration_;
-  std::map<int, void (^)(NSData*)> devtools_completions_;
+  struct DevToolsCall {
+    std::string session;
+    void (^completion)(NSDictionary*);
+  };
+  std::map<int, DevToolsCall> devtools_calls_;
+  /// Set before the first load, then only read (CEF's IO thread).
+  MCEFResource* (^resource_provider_)(NSString* url) = nil;
+  std::mutex filter_lock_;
+  MCEFRequestFilter request_filter_ = nil;
   int next_devtools_id_ = 1;
   std::string find_text_;
   void (^find_completion_)(int matches) = nil;
@@ -195,6 +217,8 @@ namespace mcef {
 
 /// A CEF string as a Foundation string; nil when empty.
 NSString* String(const CefString& value);
+/// Asks `client`'s blocker about each request, redirections included.
+CefRefPtr<CefResourceRequestHandler> MakeRequestFilter(CefRefPtr<Client> client);
 /// What CEF knows of `frame`.
 MCEFFrameInfo* FrameInfo(CefRefPtr<CefFrame> frame);
 /// A certificate and its issuers, DER encoded.
