@@ -18,7 +18,7 @@ grep -q "#define CEF_VERSION \"$VERSION\"" "$HEADERS" || {
 if [ ! -d "$CEF_DIR/$NAME" ]; then
     mkdir -p "$CEF_DIR"
     archive="$CEF_DIR/cef.tar.bz2"
-    echo "Downloading CEF $VERSION…" >&2
+    echo "Downloading CEF ${VERSION}…" >&2
     curl -fsSL -o "$archive" "https://cef-builds.spotifycdn.com/${NAME//+/%2B}.tar.bz2"
     echo "$SHA1  $archive" | shasum -a 1 -c - >&2
     tar -xjf "$archive" -C "$CEF_DIR"

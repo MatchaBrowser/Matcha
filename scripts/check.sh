@@ -116,7 +116,7 @@ swiftlint --strict --quiet
 step "Compilation Debug, sans avertissement"
 xcodebuild -project Matcha.xcodeproj -scheme Matcha -configuration Debug -destination "$DESTINATION" \
     -derivedDataPath build ${FLAGS[@]+"${FLAGS[@]}"} build > "$LOGS/build.log" 2>&1 || {
-    grep -E "error:" "$LOGS/build.log" | sort -u
+    grep -E "error:" "$LOGS/build.log" | sort -u || tail -30 "$LOGS/build.log"
     echo "✗ compilation en échec (journal : $LOGS/build.log)"
     exit 1
 }
@@ -131,7 +131,7 @@ if [[ "${MATCHA_CHECK_RELEASE:-}" == 1 ]]; then
     # The configuration of the published images: whole module, without the code of `#if DEBUG`.
     xcodebuild -project Matcha.xcodeproj -scheme Matcha -configuration Release -destination "$DESTINATION" \
         -derivedDataPath build ${FLAGS[@]+"${FLAGS[@]}"} build > "$LOGS/release.log" 2>&1 || {
-        grep -E "error:" "$LOGS/release.log" | sort -u
+        grep -E "error:" "$LOGS/release.log" | sort -u || tail -30 "$LOGS/release.log"
         echo "✗ compilation Release en échec (journal : $LOGS/release.log)"
         exit 1
     }
@@ -221,7 +221,7 @@ command -v cmake > /dev/null || {
 }
 xcodebuild -project Matcha.xcodeproj -scheme "Matcha Chromium" -configuration Debug -destination "$DESTINATION" \
     -derivedDataPath build ${FLAGS[@]+"${FLAGS[@]}"} build > "$LOGS/chromium.log" 2>&1 || {
-    grep -E "error:" "$LOGS/chromium.log" | sort -u
+    grep -E "error:" "$LOGS/chromium.log" | sort -u || tail -30 "$LOGS/chromium.log"
     echo "✗ compilation de la version Chromium en échec (journal : $LOGS/chromium.log)"
     exit 1
 }
