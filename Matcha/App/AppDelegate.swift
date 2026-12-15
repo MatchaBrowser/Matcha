@@ -10,6 +10,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let incomingLinks = IncomingLinks()
     /// Edit > Find on the pages, given by `MatchaApp` (`AppEnvironment`).
     var pageFind: PageFindResponder?
+    /// Given by `MatchaApp` too: an update being installed quits the app without asking.
+    var updater: (any AppUpdater)?
 
     /// Web addresses and HTML files that macOS hands over to Matcha (task 8.2).
     func application(_: NSApplication, open urls: [URL]) {
@@ -17,7 +19,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationShouldTerminate(_: NSApplication) -> NSApplication.TerminateReply {
-        QuitConfirmation.shouldTerminate()
+        QuitConfirmation.shouldTerminate(isUpdating: updater?.isRelaunching == true)
     }
 
     // MARK: Edit > Find

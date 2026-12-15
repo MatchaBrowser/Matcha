@@ -52,6 +52,8 @@ final class AppEnvironment {
     let pageNotifications = PageNotificationCenter(system: UserNotificationsBridge())
     /// Languages of the pages' translation (task 9.3).
     let translationLanguages = TranslationLanguages(defaults: .standard)
+    /// Updates of the app itself (task 8.4); nil in the builds that don't update themselves (`AppUpdates`).
+    let updater: (any AppUpdater)?
     /// The Mac's app notifications, relayed to the services under the app's names (`AppLifecycle`).
     let lifecycle = AppLifecycleRelay()
 
@@ -74,6 +76,7 @@ final class AppEnvironment {
         #endif
         let hasBlocker = engine.capabilities.contentBlocking == .requestFilter || ContentBlockerService.isAvailable
         contentBlocker = hasBlocker ? ContentBlockerService(defaults: .standard) : nil
+        updater = Self.makeUpdater()
         connectVault()
     }
 
@@ -114,6 +117,18 @@ final class AppEnvironment {
         WebConfigurationFactory.setVaultFill(enabled: enabled)
         #if MATCHA_CHROMIUM
             (engine as? CEFEngine)?.setVaultFill(enabled: enabled)
+        #endif
+    }
+
+    private static func makeUpdater() -> (any AppUpdater)? {
+        guard AppUpdates.areAvailable(info: Bundle.main.infoDictionary ?? [:], isUnitTestHost: TestEnvironment.isUnitTestHost()) else {
+            return nil
+        }
+        // Same condition as `SparkleUpdater`.
+        #if canImport(Sparkle) && !MATCHA_CHROMIUM && !APP_STORE
+            return SparkleUpdater()
+        #else
+            return nil
         #endif
     }
 

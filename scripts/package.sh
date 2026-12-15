@@ -90,6 +90,21 @@ codesign --display --xml --entitlements "$WORK/entitlements.plist" "$APP" 2>/dev
 /usr/libexec/PlistBuddy -c "Delete :com.apple.security.get-task-allow" "$WORK/entitlements.plist" > /dev/null 2>&1 || true
 TIMESTAMP=()
 [[ "$IDENTITY" == "-" ]] || TIMESTAMP=(--timestamp)
+# Sparkle (task 8.4): Xcode signs the framework it embeds, not the programs inside (only an archive's export does), which
+# would stay signed ad hoc by Sparkle. From the inside out, as its documentation says (never `--deep`).
+SPARKLE="$APP/Contents/Frameworks/Sparkle.framework"
+if [[ -d "$SPARKLE" ]]; then
+    for item in XPCServices/Installer.xpc XPCServices/Downloader.xpc Autoupdate Updater.app ""; do
+        # Only the downloader keeps its entitlements (its sandbox).
+        PRESERVE=()
+        [[ "$item" != *Downloader.xpc ]] || PRESERVE=(--preserve-metadata=entitlements)
+        codesign --force --sign "$IDENTITY" ${TIMESTAMP[@]+"${TIMESTAMP[@]}"} ${PRESERVE[@]+"${PRESERVE[@]}"} --options runtime \
+            "$SPARKLE/Versions/B/$item" 2>/dev/null || fail "signature de Sparkle impossible : $item"
+    done
+    # An ad hoc signature has no team: the hardened runtime would refuse to load the framework.
+    [[ "$IDENTITY" != "-" ]] || /usr/libexec/PlistBuddy \
+        -c "Add :com.apple.security.cs.disable-library-validation bool true" "$WORK/entitlements.plist"
+fi
 codesign --force --sign "$IDENTITY" ${TIMESTAMP[@]+"${TIMESTAMP[@]}"} --options runtime \
     --entitlements "$WORK/entitlements.plist" "$APP" 2>/dev/null
 
@@ -118,6 +133,11 @@ done
 if [[ "$IDENTITY" != "-" ]]; then
     signer=$(codesign --display --verbose=2 "$APP" 2>&1 || true)
     grep -q "^TeamIdentifier=$TEAM$" <<< "$signer" || fail "l'app n'est pas signée par l'équipe $TEAM"
+    for item in XPCServices/Installer.xpc XPCServices/Downloader.xpc Autoupdate Updater.app; do
+        [[ -d "$SPARKLE" ]] || break
+        signer=$(codesign --display --verbose=2 "$SPARKLE/Versions/B/$item" 2>&1 || true)
+        grep -q "^TeamIdentifier=$TEAM$" <<< "$signer" || fail "Sparkle ($item) n'est pas signé par l'équipe $TEAM"
+    done
 fi
 echo "✓ signée $SIGNATURE, $SANDBOX, $archs"
 

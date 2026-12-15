@@ -6,7 +6,8 @@ import MatchaMac
 import MatchaShared
 
 /// The alert before quitting (audit R7): only if the user asked for it in Settings (off by default: tabs come back at
-/// the next launch), and never when the Mac logs out, restarts or shuts down, which it would hold up.
+/// the next launch), and never when the Mac logs out, restarts or shuts down, which it would hold up, nor when the user
+/// just accepted an update that restarts Matcha (task 8.4).
 @MainActor
 enum QuitConfirmation {
     /// Quit reasons (`kAEQuitReason`) of the system: log out, restart, shut down.
@@ -15,8 +16,8 @@ enum QuitConfirmation {
         OSType(kAEShowShutdownDialog), OSType(kAEShutDown),
     ]
 
-    nonisolated static func asks(isEnabled: Bool, quitReason: OSType?) -> Bool {
-        isEnabled && !(quitReason.map(systemReasons.contains) ?? false)
+    nonisolated static func asks(isEnabled: Bool, quitReason: OSType?, isUpdating: Bool = false) -> Bool {
+        isEnabled && !isUpdating && !(quitReason.map(systemReasons.contains) ?? false)
     }
 
     /// Reason of the quit Apple event being handled, if any.
@@ -24,8 +25,8 @@ enum QuitConfirmation {
         NSAppleEventManager.shared().currentAppleEvent?.attributeDescriptor(forKeyword: AEKeyword(kAEQuitReason))?.enumCodeValue
     }
 
-    static func shouldTerminate() -> NSApplication.TerminateReply {
-        guard asks(isEnabled: BrowserSettings.confirmsBeforeQuitting(), quitReason: currentQuitReason) else {
+    static func shouldTerminate(isUpdating: Bool) -> NSApplication.TerminateReply {
+        guard asks(isEnabled: BrowserSettings.confirmsBeforeQuitting(), quitReason: currentQuitReason, isUpdating: isUpdating) else {
             return .terminateNow
         }
         let alert = NSAlert()

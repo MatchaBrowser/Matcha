@@ -6,8 +6,10 @@ import MatchaShared
 import SwiftUI
 
 /// General settings: default browser and links from other apps, homepage, new tabs, search and suggestions, link
-/// peek, renaming tabs with a double click, the notes panel, memory of inactive tabs, quitting the app, language.
+/// peek, renaming tabs with a double click, the notes panel, memory of inactive tabs, quitting the app, its updates, language.
 struct GeneralSettingsView: View {
+    /// Nil in the builds that don't update themselves: no setting then.
+    let updater: (any AppUpdater)?
     @AppStorage(BrowserSettings.Key.homePage) private var homePage = BrowserSettings.homePage
     @AppStorage(BrowserSettings.Key.newTabPage) private var newTabPage = BrowserSettings.newTabPage
     @AppStorage(BrowserSettings.Key.searchEngine) private var searchEngine = BrowserSettings.searchEngine
@@ -113,6 +115,13 @@ struct GeneralSettingsView: View {
             }
             Section {
                 Toggle("Ask before quitting", isOn: $confirmBeforeQuitting)
+                if let updater {
+                    Toggle(
+                        "Check for updates automatically",
+                        isOn: Binding { updater.checksAutomatically } set: { updater.checksAutomatically = $0 },
+                    )
+                    .accessibilityIdentifier("automaticUpdateChecksToggle")
+                }
             }
             Section {
                 LabeledContent("Language") {

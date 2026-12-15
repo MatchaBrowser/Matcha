@@ -19,10 +19,12 @@ struct SettingsView: View {
     let vault: VaultService
     /// What the engine offers: a tab for something it can't do is left out.
     let capabilities: BrowserEngineCapabilities
+    /// Nil in the builds that don't update themselves.
+    let updater: (any AppUpdater)?
 
     var body: some View {
         TabView(selection: $selection.tab) {
-            GeneralSettingsView()
+            GeneralSettingsView(updater: updater)
                 .settingsTab(.general)
             ShortcutsSettingsView(store: menuShortcuts, recorder: shortcutRecorder)
                 .settingsTab(.shortcuts)
