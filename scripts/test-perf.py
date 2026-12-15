@@ -198,6 +198,33 @@ class PerfTests(unittest.TestCase):
         [network] = [line for line in perf.render(processes.values(), NOW).splitlines() if " 961 " in line]
         self.assertEqual(network.split(), ["Matcha", "Networking", "961", "0,0", "%", "—", "—"])
 
+    def test_chromium_processes_have_their_groups(self):
+        name = "Matcha Chromium"
+        folder = f"/Applications/{name}.app/Contents"
+        listing = (
+            f'1) "{name}" ASN:0x0-0x1:\n    bundleID="com.matchabrowser.matcha.chromium"\n'
+            "    pid = 10 type=\"Foreground\"\n    coalition: 5  { 10 11 12 13 14 }\n"
+        )
+        helper = f"{folder}/Frameworks/{name} Helper"
+        ps = "\n".join([
+            f"10 {folder}/MacOS/{name}",
+            f"11 {helper} (Renderer).app/Contents/MacOS/{name} Helper (Renderer)",
+            f"12 {helper} (GPU).app/Contents/MacOS/{name} Helper (GPU)",
+            f"13 {helper}.app/Contents/MacOS/{name} Helper",
+            f"14 {helper}.app/Contents/MacOS/{name} Helper",
+        ])
+        tools = Tools(listing=listing, ps=ps)
+        arguments = f"13 {helper} --type=utility --utility-sub-type=network.mojom.NetworkService --x\n14 {helper} " \
+            "--type=utility --utility-sub-type=storage.mojom.StorageService\n"
+
+        def run(call):
+            return arguments if "pid=,args=" in call else tools(call)
+
+        processes = by_pid(perf.measure(run))
+        self.assertEqual({pid: process.kind for pid, process in processes.items()},
+                         {10: "app", 11: "pages", 12: "gpu", 13: "network", 14: "other"})
+        self.assertEqual(processes[14].name, f"{name} Helper (StorageService)")
+
     def test_without_matcha_the_measure_says_so(self):
         without = LISTING[LISTING.index('22) "Safari"') :]
         with self.assertRaisesRegex(perf.PerfError, "Matcha n'est pas ouvert"):

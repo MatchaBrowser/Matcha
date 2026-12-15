@@ -7,4 +7,4 @@ public nonisolated enum ContentRuleFormat: Hashable, Sendable {
 
 /// A list of blocking rules compiled by the engine, added to or removed from a page's scripts
 /// (`PageScriptInstalling.addContentRules`).
-public protocol CompiledContentRules: AnyObject {}
+public nonisolated protocol CompiledContentRules: AnyObject {}

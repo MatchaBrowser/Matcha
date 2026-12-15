@@ -36,7 +36,7 @@ struct SiteSettingsPanel: View {
                         actionRow(entry, scope: scope)
                     }
                     SiteZoomRow(tab: tab, siteZooms: tabManager.siteZooms)
-                    if ContentBlockerService.isAvailable, let contentBlocking = tabManager.contentBlocking {
+                    if let contentBlocking = tabManager.contentBlocking {
                         ContentBlockerRow(tab: tab, scope: contentBlocking)
                     }
                     HStack(spacing: 8) {

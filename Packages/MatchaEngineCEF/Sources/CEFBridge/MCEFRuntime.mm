@@ -3,7 +3,9 @@
 #include <crt_externs.h>
 
 #include "MCEFBrowsers.h"
+#include "MCEFContext.h"
 #include "MCEFMessagePump.h"
+#include "MCEFSchemes.h"
 #include "include/cef_app.h"
 #include "include/wrapper/cef_library_loader.h"
 
@@ -13,6 +15,8 @@ namespace {
 class MatchaApp : public CefApp, public CefBrowserProcessHandler {
  public:
   CefRefPtr<CefBrowserProcessHandler> GetBrowserProcessHandler() override { return this; }
+
+  void OnRegisterCustomSchemes(CefRawPtr<CefSchemeRegistrar> registrar) override { mcef::RegisterSchemes(registrar); }
 
   void OnScheduleMessagePumpWork(int64_t delay_ms) override { mcef::ScheduleWork(delay_ms); }
 
@@ -28,7 +32,7 @@ bool running = false;
 
 @implementation MCEFRuntime
 
-+ (BOOL)startWithRootCachePath:(NSString*)rootCachePath locale:(NSString*)locale {
++ (BOOL)startWithRootCachePath:(NSString*)rootCachePath locale:(NSString*)locale languages:(NSString*)languages {
   if (running || library != nullptr) {
     return running;
   }
@@ -49,6 +53,7 @@ bool running = false;
   if (locale.length > 0) {
     CefString(&settings.locale) = locale.UTF8String;
   }
+  CefString(&settings.accept_language_list) = languages.UTF8String;
   CefRefPtr<MatchaApp> app(new MatchaApp());
   if (!CefInitialize(args, settings, app.get(), nullptr)) {
     NSLog(@"CEF: initialization failed (code %d)", CefGetExitCode());
@@ -76,8 +81,11 @@ bool running = false;
   }
   NSDate* deadline = [NSDate dateWithTimeIntervalSinceNow:3];
   while (!mcef::LiveBrowsers().empty() && deadline.timeIntervalSinceNow > 0) {
-    CefDoMessageLoopWork();
-    [[NSRunLoop currentRunLoop] runMode:NSDefaultRunLoopMode beforeDate:[NSDate dateWithTimeIntervalSinceNow:0.01]];
+    // The views removed are released in each round.
+    @autoreleasepool {
+      CefDoMessageLoopWork();
+      [[NSRunLoop currentRunLoop] runMode:NSDefaultRunLoopMode beforeDate:[NSDate dateWithTimeIntervalSinceNow:0.01]];
+    }
   }
   running = false;
   // CEF stops the process if a page is still open when it shuts down: the app quits without stopping it then.
@@ -85,6 +93,7 @@ bool running = false;
     NSLog(@"CEF: %zu pages still open at quit, CEF not shut down", mcef::LiveBrowsers().size());
     return;
   }
+  [MCEFContext releaseAll];
   CefShutdown();
 }
 

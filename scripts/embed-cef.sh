@@ -58,8 +58,16 @@ fi
 IDENTITY="${EXPANDED_CODE_SIGN_IDENTITY:--}"
 [ -n "$IDENTITY" ] || IDENTITY="-"
 ENTITLEMENTS="$ROOT/Packages/MatchaEngineCEF/Helper/Entitlements"
+# Hardened, as notarization wants; not when signed ad hoc: without a team, a hardened helper couldn't load CEF.
+OPTIONS=(--options runtime --timestamp=none)
+if [ "$IDENTITY" = "-" ]; then
+    OPTIONS=(--timestamp=none)
+elif [[ "${OTHER_CODE_SIGN_FLAGS:-}" == *--timestamp* && "${OTHER_CODE_SIGN_FLAGS:-}" != *--timestamp=none* ]]; then
+    # An image to distribute (scripts/package.sh): notarization wants Apple's timestamp too.
+    OPTIONS=(--options runtime --timestamp)
+fi
 sign() {
-    codesign --force --sign "$IDENTITY" --options runtime --timestamp=none "$@" >/dev/null
+    codesign --force --sign "$IDENTITY" "${OPTIONS[@]}" "$@" >/dev/null
 }
 find "$DESTINATION/$FRAMEWORK/Versions/A/Libraries" -name '*.dylib' -print0 | while IFS= read -r -d '' library; do
     sign "$library"

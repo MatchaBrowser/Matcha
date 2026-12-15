@@ -4,19 +4,21 @@ import Foundation
 import MatchaCore
 import OSLog
 
+extension Logger {
+    nonisolated static let cef = Logger(subsystem: "com.matchabrowser.matcha", category: "CEF")
+}
+
 /// Chromium through CEF (phase 15), for the Chromium version of the app: started once by `start()` before the first
-/// page, stopped when the app quits. Its data live in `Engines/CEF` of the app's Application Support
+/// page, stopped when the app quits. Its data live in `Engines/CEF/Profiles` of the app's Application Support
 /// (`EngineDataFolders`). Task 15.2 lays the engine down: pages load and report their address, title and loading;
 /// the rest of the contract comes with tasks 15.3 to 15.7, and the capabilities say only what is done.
 @MainActor
 public final class CEFEngine: BrowserEngine {
-    private static let logger = Logger(subsystem: "com.matchabrowser.matcha", category: "CEF")
-
-    /// What CEF offers so far: pages and their PDF (isolated worlds: 15.5, blocker: 15.7).
+    /// What CEF offers: pages, their PDF, the app's scripts in their own worlds and a blocker.
     public static let capabilities = BrowserEngineCapabilities(
         extensionSources: [],
-        contentBlocking: nil,
-        isolatedWorlds: false,
+        contentBlocking: .requestFilter,
+        isolatedWorlds: true,
         webInspector: false,
         pdfExport: true,
         printing: false,
@@ -28,7 +30,9 @@ public final class CEFEngine: BrowserEngine {
     }
 
     private let folders: EngineDataFolders
-    private lazy var engineProfile = CEFProfile(isPersistent: true)
+    private lazy var engineProfile = CEFProfile.engineDefault(in: folders.profiles.appendingPathComponent("Default"))
+    /// Profiles whose files Chromium has opened since the launch.
+    private var openedProfiles: Set<UUID> = []
     private var terminationObserver: (any NSObjectProtocol)?
 
     private init(folders: EngineDataFolders) {
@@ -38,18 +42,28 @@ public final class CEFEngine: BrowserEngine {
     /// Starts CEF and makes the engine; nil if CEF couldn't start (framework missing from the app, another process
     /// using its folder). The app's NSApplication must be `MatchaCEFApplication` (its Info.plist's principal class).
     public static func start() -> CEFEngine? {
-        guard let folders = EngineDataFolders(engine: "CEF") else {
-            logger.error("No Application Support folder")
+        guard let support = AppDirectories.applicationSupport else {
+            Logger.cef.error("No Application Support folder")
             return nil
         }
-        try? FileManager.default.createDirectory(at: folders.root, withIntermediateDirectories: true)
+        // Its real path: CEF keeps in memory the data of a folder it reaches through a link.
+        try? FileManager.default.createDirectory(at: support, withIntermediateDirectories: true)
+        let path = try? support.resourceValues(forKeys: [.canonicalPathKey]).canonicalPath
+        let folders = EngineDataFolders(engine: "CEF", applicationSupport: path.map { URL(filePath: $0) } ?? support)
+        try? FileManager.default.createDirectory(at: folders.profiles, withIntermediateDirectories: true)
         // CEF wants the app's own NSApplication before it starts.
         guard MatchaCEFApplication.shared is MatchaCEFApplication else {
-            logger.error("The app's NSApplication is not MatchaCEFApplication")
+            Logger.cef.error("The app's NSApplication is not MatchaCEFApplication")
             return nil
         }
-        guard MCEFRuntime.start(withRootCachePath: folders.root.path, locale: Locale.preferredLanguages.first) else {
-            logger.error("CEF did not start")
+        let languages = Locale.preferredLanguages
+        guard MCEFRuntime.start(
+            // CEF wants each profile's folder right under its own, and quietly keeps the others in memory.
+            withRootCachePath: folders.profiles.path,
+            locale: languages.first,
+            languages: acceptedLanguages(languages),
+        ) else {
+            Logger.cef.error("CEF did not start")
             return nil
         }
         let engine = CEFEngine(folders: folders)
@@ -63,14 +77,24 @@ public final class CEFEngine: BrowserEngine {
         return engine
     }
 
-    // MARK: Profiles (task 15.6: a request context per profile)
+    /// The first language with its region, then each one's name alone: no more than websites need (“fr-FR,fr,en”).
+    static func acceptedLanguages(_ preferred: [String]) -> String {
+        var languages: [String] = []
+        for language in preferred.prefix(1) + preferred.map({ String($0.prefix { $0 != "-" }) }) where !languages.contains(language) {
+            languages.append(language)
+        }
+        return languages.isEmpty ? "en-US,en" : languages.joined(separator: ",")
+    }
 
-    public func makeProfile(id _: UUID) -> any BrowserProfile {
-        engineProfile
+    // MARK: Profiles
+
+    public func makeProfile(id: UUID) -> any BrowserProfile {
+        openedProfiles.insert(id)
+        return CEFProfile.stored(in: folders.profile(id))
     }
 
     public func makeEphemeralProfile() -> any BrowserProfile {
-        engineProfile
+        CEFProfile.inMemory()
     }
 
     public func defaultProfile() -> any BrowserProfile {
@@ -81,23 +105,43 @@ public final class CEFEngine: BrowserEngine {
         folders.storedProfileIDs()
     }
 
+    /// Chromium keeps the files of a profile opened since the launch: its data are erased now, its folder at the next
+    /// launch (`BrowserSession.removeOrphanProfileData`), as the error says.
     public func removeStoredProfile(id: UUID) async throws {
+        if openedProfiles.contains(id) {
+            await CEFProfile.stored(in: folders.profile(id)).removeAllData()
+            throw CocoaError(.fileWriteNoPermission)
+        }
         try folders.removeProfile(id)
     }
 
     // MARK: Pages
 
     public func makeConfiguration(for profile: any BrowserProfile) -> any BrowserPageConfiguration {
-        CEFPageConfiguration(profile: profile)
+        CEFPageConfiguration.forTab(profile: profile)
+    }
+
+    /// The first address of each page waits for `work` (the blocker's lists, at launch).
+    public func waitBeforeFirstLoad(for work: @escaping @MainActor () async -> Void) {
+        CEFPageConfiguration.beforeFirstLoad = work
+    }
+
+    /// The vault's filling turned on or off: every page, those already made included.
+    public func setVaultFill(enabled: Bool) {
+        CEFPageConfiguration.setVaultFill(enabled: enabled)
     }
 
     public func makeAppPage(
-        content _: any AppPageContent,
+        content: any AppPageContent,
         installScripts: (any PageScriptInstalling) -> Void,
-        events _: any AppPageEvents,
+        events: any AppPageEvents,
     ) -> any BrowserPage {
-        let configuration = CEFPageConfiguration(profile: CEFProfile(isPersistent: false))
+        let configuration = CEFPageConfiguration(profile: CEFProfile.inMemory())
         installScripts(configuration.scripts)
-        return configuration.makePage()
+        let page = CEFPage(configuration: configuration)
+        let appPage = CEFAppPage(content: content, events: events)
+        page.appPage = appPage
+        page.view.resourceProvider = { address in MainActor.assumeIsolated { appPage.resource(for: address) } }
+        return page
     }
 }

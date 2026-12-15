@@ -11,6 +11,7 @@ struct PrivacySiteList<Items: RandomAccessCollection, ID: Hashable, Row: View>: 
     let items: Items
     let id: KeyPath<Items.Element, ID>
     let empty: Text
+    var rowHeight = PrivacySiteListLayout.rowHeight
     @ViewBuilder let row: (Items.Element) -> Row
 
     var body: some View {
@@ -20,24 +21,31 @@ struct PrivacySiteList<Items: RandomAccessCollection, ID: Hashable, Row: View>: 
             ScrollView {
                 VStack(spacing: 0) {
                     ForEach(items, id: id) { item in
-                        row(item).frame(height: PrivacySiteListLayout.rowHeight)
+                        row(item).frame(height: rowHeight)
                     }
                 }
             }
             .scrollDisabled(false)
-            .frame(height: min(Double(items.count) * PrivacySiteListLayout.rowHeight, PrivacySiteListLayout.maximumHeight))
+            .frame(height: min(Double(items.count) * rowHeight, PrivacySiteListLayout.maximumHeight))
         }
     }
 }
 
 extension PrivacySiteList where Items.Element: Identifiable, ID == Items.Element.ID {
-    init(items: Items, empty: Text, @ViewBuilder row: @escaping (Items.Element) -> Row) {
-        self.init(items: items, id: \.id, empty: empty, row: row)
+    init(
+        items: Items,
+        empty: Text,
+        rowHeight: Double = PrivacySiteListLayout.rowHeight,
+        @ViewBuilder row: @escaping (Items.Element) -> Row,
+    ) {
+        self.init(items: items, id: \.id, empty: empty, rowHeight: rowHeight, row: row)
     }
 }
 
 /// Sizes of `PrivacySiteList`.
-private enum PrivacySiteListLayout {
+enum PrivacySiteListLayout {
     static let rowHeight = 30.0
+    /// Rows of two lines.
+    static let tallRowHeight = 42.0
     static let maximumHeight = 210.0
 }

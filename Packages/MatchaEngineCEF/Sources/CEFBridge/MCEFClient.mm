@@ -42,19 +42,28 @@ Client::Client(MCEFBrowserView* view) : view_(view) {}
 
 void Client::OnAfterCreated(CefRefPtr<CefBrowser> browser) {
   browser_ = browser;
-  devtools_registration_ = browser->GetHost()->AddDevToolsMessageObserver(this);
   BrowserCreated(browser);
-  [view_ browserWasCreated];
+  // Released at the end of this call.
+  MCEFBrowserView* view = awaited_view_;
+  awaited_view_ = nil;
+  if (closing_) {
+    // Closed before CEF made the browser.
+    browser->GetHost()->CloseBrowser(true);
+    return;
+  }
+  devtools_registration_ = browser->GetHost()->AddDevToolsMessageObserver(this);
+  [view ?: view_ browserWasCreated];
 }
 
 void Client::OnBeforeClose(CefRefPtr<CefBrowser> browser) {
   BrowserClosed(browser);
   browser_ = nullptr;
   devtools_registration_ = nullptr;
-  for (auto& [id, completion] : devtools_completions_) {
-    completion(nil);
+  auto calls = std::move(devtools_calls_);
+  devtools_calls_.clear();
+  for (auto& [id, call] : calls) {
+    call.completion(nil);
   }
-  devtools_completions_.clear();
   download_callbacks_.clear();
   if (find_completion_ != nil) {
     find_completion_(0);
@@ -128,33 +137,84 @@ void Client::OnFindResult(CefRefPtr<CefBrowser> browser,
   }
 }
 
-void Client::RunDevToolsMethod(const std::string& method,
-                               CefRefPtr<CefDictionaryValue> parameters,
-                               void (^completion)(NSData* result)) {
-  if (!browser_) {
+void Client::RunDevToolsMethod(NSString* method,
+                               NSDictionary* parameters,
+                               NSString* session,
+                               void (^completion)(NSDictionary* result)) {
+  const int id = next_devtools_id_++;
+  NSMutableDictionary* message =
+      [NSMutableDictionary dictionaryWithDictionary:@{@"id" : @(id), @"method" : method, @"params" : parameters ?: @{}}];
+  if (session.length > 0) {
+    message[@"sessionId"] = session;
+  }
+  NSData* json = browser_ && [NSJSONSerialization isValidJSONObject:message]
+                     ? [NSJSONSerialization dataWithJSONObject:message options:0 error:nil]
+                     : nil;
+  if (json == nil) {
     completion(nil);
     return;
   }
-  const int id = next_devtools_id_++;
-  devtools_completions_[id] = completion;
-  if (browser_->GetHost()->ExecuteDevToolsMethod(id, method, parameters) == 0) {
-    devtools_completions_.erase(id);
+  devtools_calls_[id] = {session.UTF8String ?: "", [completion copy]};
+  if (!browser_->GetHost()->SendDevToolsMessage(json.bytes, json.length)) {
+    devtools_calls_.erase(id);
     completion(nil);
   }
 }
 
-void Client::OnDevToolsMethodResult(CefRefPtr<CefBrowser> browser,
-                                    int message_id,
-                                    bool success,
-                                    const void* result,
-                                    size_t result_size) {
-  auto found = devtools_completions_.find(message_id);
-  if (found == devtools_completions_.end()) {
-    return;
+// Every answer and event of the protocol, the sessions of the frames in other processes included. They are delivered
+// after this call, in order: CEF doesn't want a page to load from inside it.
+bool Client::OnDevToolsMessage(CefRefPtr<CefBrowser> browser, const void* message, size_t message_size) {
+  NSData* json = [NSData dataWithBytes:message length:message_size];
+  NSDictionary* fields = [NSJSONSerialization JSONObjectWithData:json options:0 error:nil];
+  if (![fields isKindOfClass:[NSDictionary class]]) {
+    return true;
   }
-  auto completion = found->second;
-  devtools_completions_.erase(found);
-  completion(success ? [NSData dataWithBytes:result length:result_size] : nil);
+  if (NSNumber* identifier = fields[@"id"]) {
+    auto found = devtools_calls_.find(identifier.intValue);
+    if (found != devtools_calls_.end()) {
+      auto completion = found->second.completion;
+      devtools_calls_.erase(found);
+      NSDictionary* result = fields[@"error"] == nil ? fields[@"result"] ?: @{} : nil;
+      dispatch_async(dispatch_get_main_queue(), ^{
+        completion(result);
+      });
+    }
+    return true;
+  }
+  NSString* method = fields[@"method"];
+  NSDictionary* parameters = fields[@"params"] ?: @{};
+  static NSSet<NSString*>* const handled =
+      [NSSet setWithObjects:@"Runtime.bindingCalled", @"Target.attachedToTarget", @"Target.detachedFromTarget",
+                            @"Page.frameNavigated", @"Page.documentOpened", @"Page.frameDetached",
+                            @"Page.frameStoppedLoading", nil];
+  if (![handled containsObject:method]) {
+    return true;
+  }
+  if ([method isEqualToString:@"Target.detachedFromTarget"]) {
+    // The frame is gone: what was asked of it never answers.
+    const std::string gone = [parameters[@"sessionId"] UTF8String] ?: "";
+    std::vector<void (^)(NSDictionary*)> completions;
+    for (auto call = devtools_calls_.begin(); call != devtools_calls_.end();) {
+      if (!gone.empty() && call->second.session == gone) {
+        completions.push_back(call->second.completion);
+        call = devtools_calls_.erase(call);
+      } else {
+        ++call;
+      }
+    }
+    for (auto completion : completions) {
+      dispatch_async(dispatch_get_main_queue(), ^{
+        completion(nil);
+      });
+    }
+  }
+  __weak MCEFBrowserView* view = view_;
+  NSData* values = [NSJSONSerialization dataWithJSONObject:parameters options:0 error:nil];
+  NSString* session = fields[@"sessionId"] ?: @"";
+  dispatch_async(dispatch_get_main_queue(), ^{
+    [view.delegate browserDevToolsEvent:method parameters:values session:session];
+  });
+  return true;
 }
 
 }  // namespace mcef

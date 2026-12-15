@@ -68,6 +68,10 @@ void ScheduleWork(int64_t delay_ms) {
   }
 }
 
+bool IsWorking() {
+  return working;
+}
+
 void StopPump() {
   stopped = true;
   [timer invalidate];

@@ -15,8 +15,8 @@ final class AppEnvironment {
     /// Icons of the websites, cached on disk.
     let favicons = FaviconService(directory: FaviconService.defaultDirectory)
     let downloads = DownloadManager()
-    /// The blocker, while it is available (task 6.2, set aside).
-    let contentBlocker = ContentBlockerService.isAvailable ? ContentBlockerService(defaults: .standard) : nil
+    /// The blocker: with an engine that filters requests (Chromium); set aside with WebKit (task 6.2).
+    let contentBlocker: ContentBlockerService?
     let extensions: ExtensionManager
     /// Configuration of every page: source viewer and extensions.
     let pages: WebConfigurationFactory
@@ -72,6 +72,8 @@ final class AppEnvironment {
         #else
             engine = pages
         #endif
+        let hasBlocker = engine.capabilities.contentBlocking == .requestFilter || ContentBlockerService.isAvailable
+        contentBlocker = hasBlocker ? ContentBlockerService(defaults: .standard) : nil
         connectVault()
     }
 
@@ -88,9 +90,31 @@ final class AppEnvironment {
         // The pages talk to the filling only while the vault is on; the unit tests' host would read the user's own
         // setting (same app identifier): its pages keep the filling.
         if !TestEnvironment.isUnitTestHost() {
-            WebConfigurationFactory.setVaultFill(enabled: vault.isEnabled)
-            vault.onEnabledChange.append { WebConfigurationFactory.setVaultFill(enabled: $0) }
+            setVaultFill(enabled: vault.isEnabled)
+            vault.onEnabledChange.append { [weak self] in self?.setVaultFill(enabled: $0) }
         }
+    }
+
+    /// The blocker's lists, for an engine that compiles them or one that asks about each request.
+    func startContentBlocker() {
+        guard engine.capabilities.contentBlocking == .requestFilter else {
+            contentBlocker?.start()
+            return
+        }
+        // Never in the tests (no folder).
+        if let directory = Self.applicationSupport?.appendingPathComponent("Blocklists") {
+            contentBlocker?.start(filterLists: FilterListStore(directory: directory))
+            #if MATCHA_CHROMIUM
+                (engine as? CEFEngine)?.waitBeforeFirstLoad { [contentBlocker] in await contentBlocker?.waitForLists() }
+            #endif
+        }
+    }
+
+    private func setVaultFill(enabled: Bool) {
+        WebConfigurationFactory.setVaultFill(enabled: enabled)
+        #if MATCHA_CHROMIUM
+            (engine as? CEFEngine)?.setVaultFill(enabled: enabled)
+        #endif
     }
 
     /// `Application Support` of the app; nil during tests (unit tests and test store): nothing is written there.

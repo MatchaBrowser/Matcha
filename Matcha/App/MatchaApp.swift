@@ -51,7 +51,7 @@ struct MatchaApp: App {
             miniWindows.start()
             let global = KeyboardShortcuts.getShortcut(for: .openMiniWindow)
             environment.menuShortcuts.setGlobalMiniWindowKey(MiniWindowShortcut.menuKey(of: global))
-            environment.contentBlocker?.start()
+            environment.startContentBlocker()
         }
         // Extensions (task 6.3): mini windows are windows to them; installed extensions load in the background,
         // except with a test store (UI tests): never the user's.

@@ -1,12 +1,9 @@
 import Foundation
-@testable import Matcha
 import MatchaCore
-import MatchaEngineWebKit
-import MatchaMac
-import MatchaShared
 import Testing
 
-/// The engine contract (task 14.9), the same tests on the fake engine and on WebKit's adapter: what the core relies on
+/// The engine contract (task 14.9), the same tests on the fake engine and on the adapters of WebKit and CEF (compiled in
+/// the test app of Packages/MatchaEngineCEF too, task 15.8): what the core relies on
 /// from any engine. WB1: a message comes with the frame that sent it, never the tab's address. WB2: only a world of the
 /// app's own reaches the app's recipients. TR1: the address of a load is not the displayed document's.
 @MainActor
@@ -26,8 +23,10 @@ struct EngineContractTests {
     }
 
     private let world = ScriptWorld(name: "MatchaEngineContract")
-    private static let address = testURL("https://contract.example:8443/page")
-    private static let next = testURL("\(StallingSchemeHandler.scheme)://contract.example/next")
+
+    private func origin(of address: URL) -> FrameOrigin {
+        FrameOrigin(scheme: address.scheme ?? "", host: address.host() ?? "", port: address.port ?? 0)
+    }
 
     /// A tab of a Space-like host on the engine, with its navigation delegate.
     private func tab(on harness: any EngineHarness) -> (TabManager, BrowserTab) {
@@ -43,14 +42,14 @@ struct EngineContractTests {
         let page = tab.makePageIfNeeded()
         let recorder = Recorder()
         page.pageScripts.receiveMessages(named: "contract", in: world, with: recorder)
-        try await harness.show(Self.address, title: "contract", in: tab)
+        try await harness.show(harness.address, title: "contract", in: tab)
 
         _ = try await harness.post("hello", to: "contract", from: .app(world), in: page)
         try await waitUntil { !recorder.messages.isEmpty }
         let message = try #require(recorder.messages.first)
         #expect(message.body as? String == "hello")
         #expect(message.frame.isMainFrame)
-        #expect(message.frame.origin == FrameOrigin(scheme: "https", host: "contract.example", port: 8443))
+        #expect(message.frame.origin == origin(of: harness.address))
         #expect(message.page === page)
         _ = manager
     }
@@ -62,7 +61,7 @@ struct EngineContractTests {
         let page = tab.makePageIfNeeded()
         let recorder = Recorder()
         page.pageScripts.receiveMessages(named: "contract", in: world, with: recorder)
-        try await harness.show(Self.address, title: "contract", in: tab)
+        try await harness.show(harness.address, title: "contract", in: tab)
 
         _ = try await harness.post("from the page", to: "contract", from: .page, in: page)
         #expect(try await !holds(within: .milliseconds(300)) { !recorder.messages.isEmpty })
@@ -82,7 +81,7 @@ struct EngineContractTests {
         let page = tab.makePageIfNeeded()
         let recorder = Recorder()
         page.pageScripts.receiveMessagesWithReply(named: "ask", in: world, with: recorder)
-        try await harness.show(Self.address, title: "contract", in: tab)
+        try await harness.show(harness.address, title: "contract", in: tab)
 
         let answer = try await harness.post("question", to: "ask", from: .app(world), in: page)
         #expect(answer as? String == "answer to question")
@@ -94,11 +93,11 @@ struct EngineContractTests {
         let harness = makeHarness(kind)
         let (manager, tab) = tab(on: harness)
         let page = tab.makePageIfNeeded()
-        try await harness.show(Self.address, title: "contract", in: tab)
+        try await harness.show(harness.address, title: "contract", in: tab)
         let foreign = PageFrame(
             isMainFrame: true,
-            origin: FrameOrigin(scheme: "https", host: "contract.example", port: 8443),
-            url: Self.address,
+            origin: origin(of: harness.address),
+            url: harness.address,
             handle: NSObject(),
         )
         await #expect(throws: PageScriptError.self) {
@@ -111,15 +110,25 @@ struct EngineContractTests {
     func `the displayed document is not the load in progress (TR1)`(kind: EngineKind) async throws {
         let harness = makeHarness(kind)
         let (manager, tab) = tab(on: harness)
-        try await harness.show(Self.address, title: "contract", in: tab)
-        #expect(tab.documentURL == Self.address)
-        #expect(tab.displayedURL == Self.address)
+        try await harness.show(harness.address, title: "contract", in: tab)
+        #expect(tab.documentURL == harness.address)
+        #expect(tab.displayedURL == harness.address)
 
-        try await harness.startPageNavigation(to: Self.next, in: tab)
-        try await waitUntil { tab.url == Self.next }
+        try await harness.startPageNavigation(to: harness.pendingAddress, in: tab)
+        try await waitUntil { tab.url == harness.pendingAddress }
         // The page's own load: the address being loaded never passes for the displayed document.
-        #expect(tab.documentURL == Self.address)
-        #expect(tab.displayedURL == Self.address)
+        #expect(tab.documentURL == harness.address)
+        #expect(tab.displayedURL == harness.address)
         _ = manager
+    }
+
+    @Test(arguments: EngineKind.allCases)
+    func `the pages of a profile use its data`(kind: EngineKind) {
+        let engine = makeHarness(kind).engine
+        let profile = engine.makeEphemeralProfile()
+        #expect(!profile.isPersistent)
+        let configuration = engine.makeConfiguration(for: profile)
+        #expect(configuration.profile === profile)
+        #expect(configuration.makePage().pageConfiguration.profile === profile)
     }
 }

@@ -19,13 +19,29 @@ extension CEFPage: MCEFBrowserEvents {
                 return true
             }
             let frame = PageFrame(request.frame)
-            return decide(action(for: request, url: url, targetFrame: frame, sourceFrame: frame), url: url, isMainFrame: frame.isMainFrame)
+            if let appPage {
+                return appPage.shouldNavigate(to: url, isMainFrame: frame.isMainFrame, isLink: request.transition == .link)
+            }
+            let action = action(for: request, url: url, targetFrame: frame, sourceFrame: frame)
+            guard decide(action, url: url, isMainFrame: frame.isMainFrame) else {
+                return false
+            }
+            scriptSession.prepareSite(url, isMainFrame: frame.isMainFrame)
+            if frame.isMainFrame {
+                self.url = url
+                notify(.url)
+            }
+            return true
         }
     }
 
     nonisolated func browserView(forWindow request: MCEFNavigationRequest) -> MCEFBrowserView? {
         MainActor.assumeIsolated {
-            guard let events, let url = URL(string: request.url) else {
+            guard let url = URL(string: request.url) else {
+                return nil
+            }
+            appPage?.open(url)
+            guard let events else {
                 return nil
             }
             // As WebKit does: the navigation first (a link with ⌘ becomes a tab), then the window.
@@ -37,9 +53,11 @@ extension CEFPage: MCEFBrowserEvents {
                 width: request.width > 0 ? request.width : nil,
                 height: request.height > 0 ? request.height : nil,
             )
-            configuration.makesWindow = true
-            defer { configuration.makesWindow = false }
-            let page = events.page(self, requestsWindowWith: configuration, for: action, features: features) as? CEFPage
+            // Its own scripts, and the first page made from it gets the browser CEF makes (`forNewTab` keeps it).
+            let window = CEFPageConfiguration.forTab(profile: configuration.profile)
+            window.makesWindow = true
+            defer { window.makesWindow = false }
+            let page = events.page(self, requestsWindowWith: window, for: action, features: features) as? CEFPage
             return page?.view
         }
     }
@@ -64,6 +82,7 @@ extension CEFPage: MCEFBrowserEvents {
 
     nonisolated func browserProcessTerminated() {
         MainActor.assumeIsolated {
+            appPage?.processDidTerminate()
             events?.pageProcessDidTerminate(self)
         }
     }
@@ -94,7 +113,7 @@ extension CEFPage: MCEFBrowserEvents {
             return true
         }
         let pending = PendingDecision()
-        let view = view
+        let (view, scriptSession) = (view, scriptSession)
         events.page(self, decidePolicyFor: action) { decision in
             if pending.isWaiting {
                 pending.decision = decision
@@ -102,6 +121,7 @@ extension CEFPage: MCEFBrowserEvents {
             }
             switch decision {
             case .allow where isMainFrame:
+                scriptSession.prepareSite(url, isMainFrame: true)
                 view.allowNavigationLater(url.absoluteString)
             case .download:
                 view.startDownload(url.absoluteString)

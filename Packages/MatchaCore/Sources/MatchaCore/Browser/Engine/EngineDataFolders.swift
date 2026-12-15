@@ -24,7 +24,8 @@ public nonisolated struct EngineDataFolders: Sendable {
         self.init(engine: engine, applicationSupport: directory)
     }
 
-    private var profiles: URL {
+    /// Folder of the profiles' own folders, for an engine that wants them all under one of its choice.
+    public var profiles: URL {
         root.appendingPathComponent("Profiles", isDirectory: true)
     }
 

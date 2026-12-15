@@ -13,6 +13,13 @@ let settings: [SwiftSetting] = [
     .enableUpcomingFeature("MemberImportVisibility"),
 ]
 
+/// The tests' settings, as the app's test target.
+let testSettings: [SwiftSetting] = [
+    .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
+    .enableUpcomingFeature("InferIsolatedConformances"),
+    .enableUpcomingFeature("MemberImportVisibility"),
+]
+
 let package = Package(
     name: "MatchaEngineCEF",
     platforms: [.macOS("15.4")],
@@ -40,6 +47,15 @@ let package = Package(
             name: "MatchaEngineCEF",
             dependencies: ["CEFBridge", .product(name: "MatchaKit", package: "MatchaCore")],
             swiftSettings: settings,
+        ),
+        // The engine's tests (task 15.8): an app, since Chromium needs one, made and run by scripts/test-cef.sh. The engine
+        // contract's tests and their helpers are MatchaTests' own (links).
+        .executableTarget(
+            name: "ContractApp",
+            dependencies: ["CEFBridge", "MatchaEngineCEF", .product(name: "MatchaKit", package: "MatchaCore")],
+            path: "Tests/ContractApp",
+            swiftSettings: testSettings,
+            linkerSettings: [.unsafeFlags(["-Xlinker", "-rpath", "-Xlinker", "@executable_path/../Frameworks"])],
         ),
     ],
     swiftLanguageModes: [.v6],

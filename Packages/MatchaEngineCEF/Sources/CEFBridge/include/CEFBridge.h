@@ -12,9 +12,12 @@ NS_ASSUME_NONNULL_BEGIN
 @interface MCEFRuntime : NSObject
 /// Loads the framework from the app's bundle and starts CEF, its data under `rootCachePath`; NO if the framework is
 /// missing or CEF refused to start (another process uses the same folder, say).
-+ (BOOL)startWithRootCachePath:(NSString *)rootCachePath locale:(nullable NSString *)locale;
+/// `languages`: what websites are told, by preference (“fr-FR,fr,en”).
++ (BOOL)startWithRootCachePath:(NSString *)rootCachePath
+                          locale:(nullable NSString *)locale
+                       languages:(NSString *)languages;
 @property(class, readonly) BOOL isRunning;
-/// Closes the pages left, waits for them (two seconds at most), then stops CEF; nothing if it isn't running.
+/// Closes the pages left, waits for them (three seconds at most), then stops CEF; nothing if it isn't running.
 + (void)shutdown;
 @end
 
@@ -28,6 +31,12 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)browserDidCommit:(NSString *)url;
 /// The page started or stopped using the camera or the microphone.
 - (void)browserMediaAccessDidChange:(BOOL)isCapturing;
+/// CEF made the browser, which loads nothing before `startLoading`: the app's scripts are installed first.
+- (void)browserDidStart;
+/// An event of the DevTools protocol about the app's scripts (`Runtime.bindingCalled`), the page's documents (`Page.…`) or
+/// the frames living in other processes (`Target.…`); `parameters` is JSON, `session` the frame's (empty: the page's own
+/// process).
+- (void)browserDevToolsEvent:(NSString *)method parameters:(NSData *)parameters session:(NSString *)session;
 @end
 
 /// A frame of the page, as CEF knows it when it asks something.
@@ -151,6 +160,29 @@ NS_SWIFT_SENDABLE
 - (void)browserDownloadDidUpdate:(MCEFDownloadItem *)item;
 @end
 
+/// A file of a page of the app's own.
+NS_SWIFT_SENDABLE
+@interface MCEFResource : NSObject
+@property(nonatomic, readonly) NSData *data;
+@property(nonatomic, readonly) NSDictionary<NSString *, NSString *> *headers;
+- (instancetype)initWithData:(NSData *)data headers:(NSDictionary<NSString *, NSString *> *)headers;
+@end
+
+/// A request of the page, asked to the blocker.
+NS_SWIFT_SENDABLE
+@interface MCEFRequest : NSObject
+@property(nonatomic, readonly) NSString *url;
+/// The page's main document, whichever frame asks.
+@property(nonatomic, readonly) NSString *documentURL;
+/// What it loads: "document", "script", "style-sheet", "image", "font", "media", "fetch", "ping" or "other".
+@property(nonatomic, readonly) NSString *kind;
+@property(nonatomic, readonly) BOOL isInMainFrame;
+- (instancetype)initWithURL:(NSString *)url documentURL:(NSString *)documentURL kind:(NSString *)kind inMainFrame:(BOOL)inMainFrame;
+@end
+
+/// Whether a request must be blocked.
+typedef BOOL (^NS_SWIFT_SENDABLE MCEFRequestFilter)(MCEFRequest *request);
+
 /// The security of the displayed document's connection.
 NS_SWIFT_SENDABLE
 @interface MCEFSecurity : NSObject
@@ -162,13 +194,31 @@ NS_SWIFT_SENDABLE
 - (instancetype)initWithSecure:(BOOL)secure insecureContent:(BOOL)insecure chain:(NSArray<NSData *> *)chain;
 @end
 
+/// The website data of a profile (cookies, storage, cache): pages made with the same one share them.
+@interface MCEFContext : NSObject
+/// `cachePath`: the profile's folder, right under the runtime's (CEF keeps the data of any other in memory); nil keeps
+/// everything in memory.
+- (instancetype)initWithCachePath:(nullable NSString *)cachePath NS_DESIGNATED_INITIALIZER;
+- (instancetype)init NS_UNAVAILABLE;
+/// The app quits: CEF stops only once nothing holds its objects.
++ (void)releaseAll;
+@end
+
 /// A page: a CEF browser filling this view. The browser exists once CEF made it: what is asked before is done then.
 @interface MCEFBrowserView : NSView
+/// For a page of the app's own: what answers every request of the page (nil fails it), on the main thread; nothing
+/// reaches the network. Set before the first load.
+@property(nonatomic, copy, nullable) MCEFResource *_Nullable (^resourceProvider)(NSString *url);
+/// The blocker: asked about every request of the page but its main document, on a thread of CEF's; nil blocks nothing.
+@property(nonatomic, copy, nullable) MCEFRequestFilter requestFilter;
 @property(nonatomic, weak, nullable) id<MCEFBrowserDelegate> delegate;
 @property(nonatomic, weak, nullable) id<MCEFBrowserEvents> events;
 - (instancetype)initWithFrame:(NSRect)frame;
-/// `createsBrowser`: NO for a view whose browser CEF makes for a window (`popupView`).
-- (instancetype)initWithFrame:(NSRect)frame createsBrowser:(BOOL)createsBrowser NS_DESIGNATED_INITIALIZER;
+/// `context`: the page's profile, nil for the engine's own. `createsBrowser`: NO for a view whose browser CEF makes for a
+/// window (`popupView`), in its opener's profile.
+- (instancetype)initWithFrame:(NSRect)frame
+                      context:(nullable MCEFContext *)context
+               createsBrowser:(BOOL)createsBrowser NS_DESIGNATED_INITIALIZER;
 /// A view whose browser CEF makes for a window a page asked for (`browserViewForWindow:`).
 + (instancetype)popupView;
 - (nullable instancetype)initWithCoder:(NSCoder *)coder NS_UNAVAILABLE;
@@ -198,10 +248,14 @@ NS_SWIFT_SENDABLE
 /// Downloads `url` (a navigation the app turned into a download).
 - (void)startDownload:(NSString *)url;
 - (void)cancelDownload:(uint32_t)identifier;
-/// Runs a method of the DevTools protocol on the page; `completion` gets its result, or nil if it failed.
+/// Runs a method of the DevTools protocol on the page, or on a frame living in another process (`session`, given by
+/// `Target.attachedToTarget`); `completion` gets its result, or nil if it failed or the frame went away.
 - (void)runDevToolsMethod:(NSString *)method
                parameters:(nullable NSDictionary<NSString *, id> *)parameters
+                  session:(nullable NSString *)session
                completion:(void (^)(NSDictionary<NSString *, id> *_Nullable result))completion;
+/// The delegate is done with `browserDidStart`: the address asked meanwhile loads.
+- (void)startLoading;
 @end
 
 NS_ASSUME_NONNULL_END
