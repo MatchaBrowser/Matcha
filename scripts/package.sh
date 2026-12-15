@@ -71,6 +71,10 @@ else
     SIGNATURE="ad hoc"
 fi
 
+# No provisioning profile here: the entitlements that need one (passkeys, task 8.6) are left out. An absolute path: the
+# setting reaches the packages' targets too, whose relative paths start from their own folder.
+SIGNING+=(CODE_SIGN_ENTITLEMENTS="$PWD/Config/Matcha-Unprovisioned.entitlements")
+
 step "Compilation Release de $NAME $SHORT_VERSION ($BUILD, ${ARCHITECTURES[*]}), signée $SIGNATURE"
 xcodebuild -project Matcha.xcodeproj -scheme "$NAME" -configuration Release -destination 'generic/platform=macOS' \
     -derivedDataPath "$WORK/DerivedData" MARKETING_VERSION="$SHORT_VERSION" CURRENT_PROJECT_VERSION="$BUILD" \

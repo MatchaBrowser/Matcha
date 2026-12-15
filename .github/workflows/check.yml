@@ -68,11 +68,12 @@ jobs:
         run: command -v cmake || brew install cmake
 
       - name: Vérifications
-        # No signing team on GitHub's machines: signed to run locally only. The unit tests run one at a time
+        # No signing team on GitHub's machines: signed to run locally only, without the entitlements that need a provisioning
+        # profile (Config/Matcha-Unprovisioned.entitlements). The unit tests run one at a time
         # (scripts/check.sh, review TS1). MATCHA_CHECK_RELEASE: the configuration of the published images is built
         # too, without warning (review DI4): an error of its own shows here, not after a release is published.
         env:
-          MATCHA_XCODEBUILD_FLAGS: CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= CODE_SIGNING_REQUIRED=NO
+          MATCHA_XCODEBUILD_FLAGS: CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= CODE_SIGNING_REQUIRED=NO CODE_SIGN_ENTITLEMENTS=${{ github.workspace }}/Config/Matcha-Unprovisioned.entitlements
           MATCHA_CHECK_RELEASE: 1
         run: scripts/check.sh
 
