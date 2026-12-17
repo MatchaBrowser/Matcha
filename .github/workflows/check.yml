@@ -14,10 +14,11 @@ on:
 permissions:
   contents: read
 
-# A new push cancels the checks of the previous one on the same branch or pull request; never those of a release.
+# A new push cancels the checks of the previous one on the same branch or pull request; never those of a release
+# or of a publication (publish.yml), which have a group of their own.
 concurrency:
-  group: check-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name != 'release' }}
+  group: check-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'release' && github.event_name != 'workflow_dispatch' }}
 
 jobs:
   check:
@@ -64,7 +65,7 @@ jobs:
           "$tools/swiftlint" version
 
       - name: CMake
-        # The helper apps of the Chromium version (scripts/embed-cef.sh).
+        # Chromium's helper apps (scripts/embed-cef.sh).
         run: command -v cmake || brew install cmake
 
       - name: Vérifications
