@@ -1,7 +1,7 @@
 #!/bin/bash
 # Every check a task must pass (CLAUDE.md, audit C7), in one command: formatting, lint, Debug build without any
 # warning, translations, the scripts' tests, unit tests (their targets without warning either). Run locally before
-# each commit, and by GitHub Actions on each push (.github/workflows/check.yml). The Chromium version too (task 15.8).
+# each commit, and by GitHub Actions on each push (.github/workflows/check.yml). Chromium's engine too (task 15.8).
 #
 #   scripts/check.sh            checks everything, changes nothing
 #   scripts/check.sh --fix      formats the code first (swiftformat), then checks
@@ -114,6 +114,11 @@ step "Style (SwiftLint, avertissements compris)"
 swiftlint --strict --quiet
 
 step "Compilation Debug, sans avertissement"
+# CEF is downloaded into build/cef the first time (scripts/fetch-cef.sh); its helpers need cmake.
+command -v cmake > /dev/null || {
+    echo "✗ cmake manque (brew install cmake)"
+    exit 1
+}
 xcodebuild -project Matcha.xcodeproj -scheme Matcha -configuration Debug -destination "$DESTINATION" \
     -derivedDataPath build ${FLAGS[@]+"${FLAGS[@]}"} build > "$LOGS/build.log" 2>&1 || {
     grep -E "error:" "$LOGS/build.log" | sort -u || tail -30 "$LOGS/build.log"
@@ -187,17 +192,6 @@ step "Paquet MatchaCore : compilation sans avertissement (Mac, iPhone), tests sa
 echo "✓ paquet MatchaCore (Mac et iPhone, tests sur le faux moteur)"
 
 step "Tests unitaires"
-# The tests run in Matcha's own container (same app identifier): the temporary files they leave there are emptied
-# first (review TS3), unless Matcha runs (its downloads and installations in progress use them).
-CONTAINER="$HOME/Library/Containers/com.matchabrowser.matcha/Data"
-if [[ -d "$CONTAINER/tmp" ]] && ! pgrep -x Matcha > /dev/null; then
-    find "$CONTAINER/tmp" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
-fi
-# Settings suites of the tests left by a test that stopped early (each one erases its own, `TestDefaults`); never
-# Matcha's own settings (`com.matchabrowser.matcha.plist`).
-if [[ -d "$CONTAINER/Library/Preferences" ]]; then
-    find "$CONTAINER/Library/Preferences" -maxdepth 1 -name '*Tests*.plist' -delete
-fi
 # Crash reports and test results written from now on are this run's (`report_test_failures`).
 touch "$LOGS/tests-started"
 xcodebuild -project Matcha.xcodeproj -scheme Matcha -destination "$DESTINATION" -derivedDataPath build \
@@ -213,31 +207,16 @@ if warnings_of "$LOGS/tests.log"; then
 fi
 echo "✓ tests unitaires"
 
-step "Version Chromium : compilation sans avertissement, tests du moteur"
-# CEF is downloaded into build/cef the first time (scripts/fetch-cef.sh); its helpers need cmake.
-command -v cmake > /dev/null || {
-    echo "✗ cmake manque (brew install cmake)"
-    exit 1
-}
-xcodebuild -project Matcha.xcodeproj -scheme "Matcha Chromium" -configuration Debug -destination "$DESTINATION" \
-    -derivedDataPath build ${FLAGS[@]+"${FLAGS[@]}"} build > "$LOGS/chromium.log" 2>&1 || {
-    grep -E "error:" "$LOGS/chromium.log" | sort -u || tail -30 "$LOGS/chromium.log"
-    echo "✗ compilation de la version Chromium en échec (journal : $LOGS/chromium.log)"
-    exit 1
-}
-if warnings_of "$LOGS/chromium.log"; then
-    echo "✗ avertissements dans la version Chromium (journal : $LOGS/chromium.log)"
-    exit 1
-fi
+step "Moteur Chromium : tests"
 scripts/test-cef.sh > "$LOGS/chromium-tests.log" 2>&1 || {
     grep -E "✘|error:|Fatal error|Segmentation" "$LOGS/chromium-tests.log" | sort -u | awk 'NR <= 40' || true
-    echo "✗ tests de la version Chromium en échec (journal : $LOGS/chromium-tests.log)"
+    echo "✗ tests du moteur Chromium en échec (journal : $LOGS/chromium-tests.log)"
     exit 1
 }
 if grep -E "/Packages/.*warning: " "$LOGS/chromium-tests.log" | sort -u | grep .; then
-    echo "✗ avertissements dans les tests de la version Chromium (journal : $LOGS/chromium-tests.log)"
+    echo "✗ avertissements dans les tests du moteur Chromium (journal : $LOGS/chromium-tests.log)"
     exit 1
 fi
-echo "✓ version Chromium (contrat du moteur, profils, bloqueur)"
+echo "✓ moteur Chromium (contrat du moteur, profils, bloqueur)"
 
 printf '\n✓ Tout est en ordre.\n'

@@ -1,6 +1,5 @@
-// Both versions of the app are built in the same folder, where the Chromium one would find the framework without
-// linking it: `canImport` alone isn't enough.
-#if canImport(Sparkle) && !MATCHA_CHROMIUM && !APP_STORE
+// The Mac App Store version updates through the store and doesn't link the framework.
+#if !APP_STORE
     import Combine
     import MatchaCore
     import MatchaEngineWebKit

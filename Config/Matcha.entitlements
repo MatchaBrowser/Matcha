@@ -2,12 +2,7 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<!-- Sparkle in the sandbox (task 8.4): the installer's installation and status services. The other entitlements
-	     (sandbox, network, camera, microphone, files) come from the target's build settings. -->
-	<key>com.apple.security.temporary-exception.mach-lookup.global-name</key>
-	<array>
-		<string>$(PRODUCT_BUNDLE_IDENTIFIER)-spks</string>
-		<string>$(PRODUCT_BUNDLE_IDENTIFIER)-spki</string>
-	</array>
+	<!-- Empty until Apple grants the passkeys' entitlement (task 8.6). The others (camera, microphone) come from the target's
+	     build settings. No App Sandbox: Chromium can't run in it, its processes have sandboxes of their own (task 16.7). -->
 </dict>
 </plist>

@@ -19,6 +19,8 @@ struct SettingsView: View {
     let vault: VaultService
     /// What the engine offers: a tab for something it can't do is left out.
     let capabilities: BrowserEngineCapabilities
+    let runningEngine: EngineChoice
+    let relaunch: AppRelaunch
     /// Nil in the builds that don't update themselves.
     let updater: (any AppUpdater)?
 
@@ -42,9 +44,9 @@ struct SettingsView: View {
                 .settingsTab(.sync)
             VaultSettingsView(vault: vault)
                 .settingsTab(.vault)
-            // Its only setting is the Web Inspector.
-            if capabilities.webInspector {
-                AdvancedSettingsView()
+            // The choice of the engine and the Web Inspector.
+            if EngineChoice.isChromiumIncluded || capabilities.webInspector {
+                AdvancedSettingsView(hasInspector: capabilities.webInspector, runningEngine: runningEngine, relaunch: relaunch)
                     .settingsTab(.advanced)
             }
         }

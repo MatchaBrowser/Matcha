@@ -4,10 +4,5 @@
 <dict>
 	<!-- Matcha.entitlements less what needs a provisioning profile (the passkeys', task 8.6): for the builds signed
 	     without one, which Xcode would refuse otherwise (GitHub Actions, scripts/package.sh). Keep both files alike. -->
-	<key>com.apple.security.temporary-exception.mach-lookup.global-name</key>
-	<array>
-		<string>$(PRODUCT_BUNDLE_IDENTIFIER)-spks</string>
-		<string>$(PRODUCT_BUNDLE_IDENTIFIER)-spki</string>
-	</array>
 </dict>
 </plist>

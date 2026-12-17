@@ -25,6 +25,10 @@ struct MatchaApp: App {
     init() {
         // The tabs are ours: no macOS window tabs (“Show Tab Bar”).
         NSWindow.allowsAutomaticWindowTabbing = false
+        // Before anything is read: the data of the versions that ran in the sandbox.
+        guard ContainerImportLaunch.run() else {
+            exit(EXIT_SUCCESS)
+        }
         // UI tests: their downloads folder starts out empty again (no effect otherwise).
         DownloadLocation.resetTestSubfolderIfRequested()
         let environment = AppEnvironment()
@@ -72,6 +76,7 @@ struct MatchaApp: App {
         _miniWindows = State(initialValue: miniWindows)
         appDelegate.pageFind = environment.pageFind
         appDelegate.updater = environment.updater
+        appDelegate.relaunch = environment.relaunch
         // Links from other apps (task 8.2), including the one that launched the app.
         appDelegate.incomingLinks.handler = { [miniWindows] urls in
             miniWindows.openFromOtherApp(urls, destination: ExternalLinkDestination.current())
@@ -168,6 +173,8 @@ struct MatchaApp: App {
                 shortcutRecorder: environment.shortcutRecorder,
                 vault: environment.vault,
                 capabilities: environment.engine.capabilities,
+                runningEngine: environment.runningEngine,
+                relaunch: environment.relaunch,
                 updater: environment.updater,
             )
             .environment(session)

@@ -8,7 +8,7 @@ extension Logger {
     nonisolated static let cef = Logger(subsystem: "com.matchabrowser.matcha", category: "CEF")
 }
 
-/// Chromium through CEF (phase 15), for the Chromium version of the app: started once by `start()` before the first
+/// Chromium through CEF (phase 15), when the user chose it (`EngineChoice`): started once by `start()` before the first
 /// page, stopped when the app quits. Its data live in `Engines/CEF/Profiles` of the app's Application Support
 /// (`EngineDataFolders`). Task 15.2 lays the engine down: pages load and report their address, title and loading;
 /// the rest of the contract comes with tasks 15.3 to 15.7, and the capabilities say only what is done.

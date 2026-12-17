@@ -7,8 +7,8 @@ import MatchaMac
 import MatchaShared
 import Testing
 
-/// Quarantine properties of downloaded files (task 5.1). The real behavior (attribute set by the sandbox on the
-/// file written by WebKit) is checked by `DownloadIntegrationTests` and the UI test.
+/// Quarantine properties of downloaded files (task 5.1). The real behavior (attribute of the file
+/// written by WebKit) is checked by `DownloadIntegrationTests` and the UI test.
 struct DownloadQuarantineTests {
     private static let agent = kLSQuarantineAgentNameKey as String
     private static let type = kLSQuarantineTypeKey as String
@@ -40,18 +40,16 @@ struct DownloadQuarantineTests {
         #expect(DownloadQuarantine.recordedURL(nil) == nil)
     }
 
-    /// File created by the test host, sandboxed: the sandbox quarantines it by itself, nothing is rewritten. The host's
-    /// sandbox has wider exceptions than the published app's (review DI8): the downloads of that app are checked by
-    /// hand, on the image of scripts/package.sh (TESTS_MANUELS.md).
-    @Test func `a file created by the sandboxed host is already quarantined`() throws {
+    /// Outside the sandbox, nothing quarantines a file by itself: Matcha does, once, and never rewrites it.
+    @Test func `a file is quarantined once`() throws {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent("Quarantine-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
         let file = folder.appendingPathComponent("fichier.bin")
         try Data("abc".utf8).write(to: file)
 
-        let properties = try #require(DownloadQuarantine.currentProperties(of: file))
-        #expect(properties[Self.agent] as? String == DownloadQuarantine.agentName)
+        #expect(DownloadQuarantine.currentProperties(of: file) == nil)
+        #expect(DownloadQuarantine.ensure(on: file, properties: [Self.agent: DownloadQuarantine.agentName]) == .added)
         #expect(DownloadQuarantine.ensure(on: file, properties: [Self.agent: "Autre"]) == .alreadyQuarantined)
         #expect(DownloadQuarantine.currentProperties(of: file)?[Self.agent] as? String == DownloadQuarantine.agentName)
     }

@@ -8,7 +8,7 @@ public extension DownloadManager {
         self.init(directory: directory, finishFile: Self.ensureQuarantine(of:at:))
     }
 
-    /// The file must carry the quarantine attribute; the sandbox sets it on its own, Matcha sets it if it is missing.
+    /// The file must carry the quarantine attribute; Matcha sets it if it is missing or names no app.
     /// No address for a private download: macOS would keep them in its downloads log.
     static func ensureQuarantine(of item: DownloadItem, at destination: URL) {
         let isPrivate = item.scope != .regular
@@ -22,7 +22,7 @@ public extension DownloadManager {
         case .alreadyQuarantined:
             Logger.downloads.debug("Quarantine attribute already set")
         case .added:
-            Logger.downloads.notice("Quarantine attribute missing: set by Matcha")
+            Logger.downloads.notice("Quarantine attribute set by Matcha")
         case .failed:
             Logger.downloads.fault("Downloaded file without a quarantine attribute")
         }

@@ -5,9 +5,8 @@ import MatchaMac
 import MatchaShared
 import Observation
 
-/// Updates of the app itself (task 8.4), as the menu and Settings see them: Sparkle (`SparkleUpdater`) in the versions
-/// that have it, none in the others (Chromium version until its own feed exists, Mac App Store, whose updates come
-/// from the store).
+/// Updates of the app itself (task 8.4), as the menu and Settings see them: Sparkle (`SparkleUpdater`) in the
+/// published app, none in the Mac App Store version, whose updates come from the store.
 @MainActor
 protocol AppUpdater: AnyObject, Observable {
     /// False while a check or an installation is under way.

@@ -72,6 +72,8 @@ extension XCTestCase {
         "inMemoryStore": "YES",
         "confirmBeforeQuitting": "NO",
         "searchEngine": "google",
+        // The tests read WebKit's pages.
+        "browserEngine": "webKit",
         "appearance": "system",
         "homePage": "",
         "newTabPage": "blank",

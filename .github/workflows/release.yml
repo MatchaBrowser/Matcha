@@ -72,6 +72,10 @@ jobs:
           sudo xcode-select -s "$XCODE"
           xcodebuild -version
 
+      - name: CMake
+        # Chromium's helper apps (scripts/embed-cef.sh).
+        run: command -v cmake || brew install cmake
+
       - name: Certificat Developer ID
         id: identity
         # In a keychain of this job only, deleted at its end. Without the secret (a fork), the image is signed ad hoc.

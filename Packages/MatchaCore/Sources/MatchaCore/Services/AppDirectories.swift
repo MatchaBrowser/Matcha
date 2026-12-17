@@ -1,7 +1,7 @@
 import Foundation
 
-/// The app's own folders in the user's Application Support and Caches. A sandboxed app (the WebKit version) gets them
-/// in its container; an app outside the sandbox (the Chromium version, task 15.2) shares those folders with every
+/// The app's own folders in the user's Application Support and Caches. A sandboxed app (a Mac App Store version) gets
+/// them in its container; an app outside the sandbox (Matcha, for Chromium: task 16.7) shares those folders with every
 /// other app, so its own files go in a folder named after its identifier, as other Mac apps do.
 public nonisolated enum AppDirectories {
     /// Set by macOS in a sandboxed app's environment.

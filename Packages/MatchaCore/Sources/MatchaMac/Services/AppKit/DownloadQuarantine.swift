@@ -5,22 +5,22 @@ import MatchaCore
 /// Quarantine attribute (`com.apple.quarantine`) of downloaded files: Gatekeeper asks for confirmation the first
 /// time an app, a script or a disk image is opened.
 ///
-/// The sandbox sets it on its own on every file that WebKit writes for Matcha (agent “Matcha”, type “sandboxed”).
-/// Matcha checks it at each finished download and sets it only if it is missing, through the public API
-/// (`URLResourceValues.quarantineProperties`). It does not complete an existing attribute: a sandboxed app cannot
-/// record the address in the macOS downloads log, the addition would only lose the type.
+/// Matcha checks it at each finished download and sets it if it is missing, or if it doesn't name the app (WebKit's, outside
+/// the sandbox): macOS says which app a file comes from. Through the public API (`URLResourceValues.quarantineProperties`).
+/// An attribute that names its app stays as it is: in the sandbox of a Mac App Store version, writing it again would only
+/// lose its type.
 public nonisolated enum DownloadQuarantine {
     /// Outcome of `ensure` (log and tests).
     public enum Outcome: Equatable {
-        /// The file already carried the attribute (set by the sandbox).
+        /// The file already carried the attribute, with the name of an app.
         case alreadyQuarantined
-        /// The attribute was missing: Matcha set it.
+        /// The attribute was missing or named no app: Matcha set it.
         case added
         /// The attribute is missing and could not be set.
         case failed
     }
 
-    /// Name of the app, the one the sandbox records in the attribute.
+    /// Name of the app, as macOS records it in the attribute.
     public static var agentName: String {
         Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String ?? "Matcha"
     }
@@ -56,9 +56,9 @@ public nonisolated enum DownloadQuarantine {
         try? URL(fileURLWithPath: fileURL.path).resourceValues(forKeys: [.quarantinePropertiesKey]).quarantineProperties
     }
 
-    /// Checks that the file carries the attribute, and sets it with `properties` if it is missing.
+    /// Checks that the file carries the attribute with the name of an app, and sets it with `properties` otherwise.
     public static func ensure(on fileURL: URL, properties: @autoclosure () -> [String: Any]) -> Outcome {
-        guard currentProperties(of: fileURL) == nil else {
+        guard currentProperties(of: fileURL)?[kLSQuarantineAgentNameKey as String] == nil else {
             return .alreadyQuarantined
         }
         var target = URL(fileURLWithPath: fileURL.path)

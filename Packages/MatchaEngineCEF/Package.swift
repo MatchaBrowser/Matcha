@@ -1,5 +1,5 @@
 // swift-tools-version: 6.2
-// Chromium through CEF (phase 15), for the Chromium version of the app only: its own package, since a second product of
+// Chromium through CEF (phase 15), one of the app's two engines: its own package, since a second product of
 // MatchaCore sharing its targets would give the app two copies of them. MatchaEngineCEF reaches MatchaCore through the
 // one dynamic library the app links (MatchaKit); CEFBridge is the C++ layer, with CEF's headers and wrapper (CEF's
 // binary distribution, BSD license, `cef/`), and the only code that sees CEF's types.
