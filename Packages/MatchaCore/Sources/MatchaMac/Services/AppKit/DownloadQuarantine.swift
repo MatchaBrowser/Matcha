@@ -5,16 +5,17 @@ import MatchaCore
 /// Quarantine attribute (`com.apple.quarantine`) of downloaded files: Gatekeeper asks for confirmation the first
 /// time an app, a script or a disk image is opened.
 ///
-/// Matcha checks it at each finished download and sets it if it is missing, or if it doesn't name the app (WebKit's, outside
-/// the sandbox): macOS says which app a file comes from. Through the public API (`URLResourceValues.quarantineProperties`).
-/// An attribute that names its app stays as it is: in the sandbox of a Mac App Store version, writing it again would only
+/// Matcha checks it at each finished download and sets it if it is missing, or if it doesn't name Matcha: outside the
+/// sandbox, WebKit's names no app, or its own network process, depending on the version of macOS, which says which app a
+/// file comes from. Through the public API (`URLResourceValues.quarantineProperties`).
+/// An attribute that names Matcha stays as it is: in the sandbox of a Mac App Store version, writing it again would only
 /// lose its type.
 public nonisolated enum DownloadQuarantine {
     /// Outcome of `ensure` (log and tests).
     public enum Outcome: Equatable {
-        /// The file already carried the attribute, with the name of an app.
+        /// The file already carried the attribute, with the name of Matcha.
         case alreadyQuarantined
-        /// The attribute was missing or named no app: Matcha set it.
+        /// The attribute was missing or didn't name Matcha, which set it.
         case added
         /// The attribute is missing and could not be set.
         case failed
@@ -56,9 +57,9 @@ public nonisolated enum DownloadQuarantine {
         try? URL(fileURLWithPath: fileURL.path).resourceValues(forKeys: [.quarantinePropertiesKey]).quarantineProperties
     }
 
-    /// Checks that the file carries the attribute with the name of an app, and sets it with `properties` otherwise.
+    /// Checks that the file carries the attribute with the name of Matcha, and sets it with `properties` otherwise.
     public static func ensure(on fileURL: URL, properties: @autoclosure () -> [String: Any]) -> Outcome {
-        guard currentProperties(of: fileURL)?[kLSQuarantineAgentNameKey as String] == nil else {
+        guard currentProperties(of: fileURL)?[kLSQuarantineAgentNameKey as String] as? String != agentName else {
             return .alreadyQuarantined
         }
         var target = URL(fileURLWithPath: fileURL.path)

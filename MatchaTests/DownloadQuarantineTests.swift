@@ -54,6 +54,21 @@ struct DownloadQuarantineTests {
         #expect(DownloadQuarantine.currentProperties(of: file)?[Self.agent] as? String == DownloadQuarantine.agentName)
     }
 
+    /// WebKit's network process names itself on some versions of macOS (seen on the CI).
+    @Test func `a quarantine that names another program names Matcha instead`() throws {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("Quarantine-\(UUID().uuidString).bin")
+        try Data("abc".utf8).write(to: file)
+        defer { try? FileManager.default.removeItem(at: file) }
+        var target = file
+        var values = URLResourceValues()
+        values.quarantineProperties = [Self.agent: "com.apple.WebKit.Networking"]
+        try target.setResourceValues(values)
+        #expect(DownloadQuarantine.currentProperties(of: file)?[Self.agent] as? String == "com.apple.WebKit.Networking")
+
+        #expect(DownloadQuarantine.ensure(on: file, properties: [Self.agent: DownloadQuarantine.agentName]) == .added)
+        #expect(DownloadQuarantine.currentProperties(of: file)?[Self.agent] as? String == DownloadQuarantine.agentName)
+    }
+
     @Test func `a missing file cannot be quarantined`() {
         let file = FileManager.default.temporaryDirectory.appendingPathComponent("absent-\(UUID().uuidString).bin")
         #expect(DownloadQuarantine.ensure(on: file, properties: [Self.agent: "Matcha"]) == .failed)
