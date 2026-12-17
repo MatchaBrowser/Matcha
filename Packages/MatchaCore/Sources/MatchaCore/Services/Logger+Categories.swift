@@ -43,4 +43,6 @@ public nonisolated extension Logger {
     static let translation = Logger(subsystem: subsystem, category: "Translation")
     /// Notes: events and sizes only; never a title, a text or an address.
     static let notes = Logger(subsystem: subsystem, category: "Notes")
+    /// Updates of the app: states and error codes only.
+    static let updates = Logger(subsystem: subsystem, category: "Updates")
 }

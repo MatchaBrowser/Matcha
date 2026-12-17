@@ -60,5 +60,18 @@
 	     scripts/package.sh and scripts/release.sh, empty otherwise. -->
 	<key>MatchaReleaseVersion</key>
 	<string>$(MATCHA_RELEASE_VERSION)</string>
+	<!-- Sparkle (task 8.4), read in the published builds of the WebKit version only (AppUpdates). Daily checks, which
+	     Settings > General turns off; the installer runs out of the sandbox through its own service; the signature of an
+	     update is checked before its image is opened. -->
+	<key>SUFeedURL</key>
+	<string>https://matchabrowser.github.io/Matcha/appcast.xml</string>
+	<key>SUPublicEDKey</key>
+	<string>mTEE7Zx8Il+ceIOfni2Y46FsjBFotHYOeRUxL4mChO8=</string>
+	<key>SUEnableAutomaticChecks</key>
+	<true/>
+	<key>SUEnableInstallerLauncherService</key>
+	<true/>
+	<key>SUVerifyUpdateBeforeExtraction</key>
+	<true/>
 </dict>
 </plist>

@@ -71,6 +71,7 @@ struct MatchaApp: App {
         _session = State(initialValue: session)
         _miniWindows = State(initialValue: miniWindows)
         appDelegate.pageFind = environment.pageFind
+        appDelegate.updater = environment.updater
         // Links from other apps (task 8.2), including the one that launched the app.
         appDelegate.incomingLinks.handler = { [miniWindows] urls in
             miniWindows.openFromOtherApp(urls, destination: ExternalLinkDestination.current())
@@ -102,6 +103,8 @@ struct MatchaApp: App {
                 otherMacs: environment.otherMacs,
                 capabilities: environment.engine.capabilities,
             )
+            // Matcha > Check for Updates… (task 8.4).
+            UpdateCommands(updater: environment.updater)
             VaultCommands(vault: environment.vault)
             // File > Import From (task 7.1, `VAULT.md` § 10).
             ImportCommands(vault: environment.vault, vaultWindow: environment.vaultWindow)
@@ -165,6 +168,7 @@ struct MatchaApp: App {
                 shortcutRecorder: environment.shortcutRecorder,
                 vault: environment.vault,
                 capabilities: environment.engine.capabilities,
+                updater: environment.updater,
             )
             .environment(session)
             .environment(miniWindows)
