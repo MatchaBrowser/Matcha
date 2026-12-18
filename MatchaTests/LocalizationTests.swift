@@ -15,7 +15,7 @@ import Testing
 /// These tests only see the compiled app: they check that the languages agree with one another.
 /// A key translated in no language (the case of a text just added to the code) or a translation
 /// in the `new` or `needs_review` state (compiled like the others) is only caught by
-/// `scripts/check-localizations.sh`, which reads the catalog: the test app is sandboxed and cannot.
+/// `scripts/check-localizations.sh`, which reads the catalog.
 struct LocalizationTests {
     static let sourceLanguage = "en"
     static let translations = ["fr", "de", "es", "it"]

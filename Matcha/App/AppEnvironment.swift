@@ -4,7 +4,7 @@ import MatchaEngineWebKit
 import MatchaMac
 import MatchaShared
 import WebKit
-#if MATCHA_CHROMIUM
+#if !APP_STORE
     import MatchaEngineCEF
 #endif
 
@@ -20,9 +20,13 @@ final class AppEnvironment {
     let extensions: ExtensionManager
     /// Configuration of every page: source viewer and extensions.
     let pages: WebConfigurationFactory
-    /// The engine of the pages: WebKit, through its configurations (`pages`) and data stores; in the Chromium version
-    /// (target Matcha Chromium, task 15.2), CEF, or WebKit if CEF couldn't start (logged).
+    /// The engine of the pages (`EngineChoice`): WebKit, through its configurations (`pages`) and data stores, or Chromium
+    /// through CEF, loaded only then; WebKit if it couldn't start (logged).
     let engine: any BrowserEngine
+    /// Which one it is.
+    let runningEngine: EngineChoice
+    /// The relaunch that changes it.
+    let relaunch = AppRelaunch()
 
     /// Dialogs and panels of the pages.
     let pageDialogs = SystemPageDialogs()
@@ -69,10 +73,13 @@ final class AppEnvironment {
         sync = SyncService(defaults: .standard, extensions: extensionSync, otherMacs: otherMacs, directory: Self.syncDirectory)
         sync.platformDevice = .mac
         pages = WebConfigurationFactory { extensions.attach(to: $0) }
-        #if MATCHA_CHROMIUM
-            engine = CEFEngine.start() ?? pages
+        #if !APP_STORE
+            let chromium = EngineChoice.current() == .chromium ? CEFEngine.start() : nil
+            engine = chromium ?? pages
+            runningEngine = chromium == nil ? .webKit : .chromium
         #else
             engine = pages
+            runningEngine = .webKit
         #endif
         let hasBlocker = engine.capabilities.contentBlocking == .requestFilter || ContentBlockerService.isAvailable
         contentBlocker = hasBlocker ? ContentBlockerService(defaults: .standard) : nil
@@ -107,7 +114,7 @@ final class AppEnvironment {
         // Never in the tests (no folder).
         if let directory = Self.applicationSupport?.appendingPathComponent("Blocklists") {
             contentBlocker?.start(filterLists: FilterListStore(directory: directory))
-            #if MATCHA_CHROMIUM
+            #if !APP_STORE
                 (engine as? CEFEngine)?.waitBeforeFirstLoad { [contentBlocker] in await contentBlocker?.waitForLists() }
             #endif
         }
@@ -115,7 +122,7 @@ final class AppEnvironment {
 
     private func setVaultFill(enabled: Bool) {
         WebConfigurationFactory.setVaultFill(enabled: enabled)
-        #if MATCHA_CHROMIUM
+        #if !APP_STORE
             (engine as? CEFEngine)?.setVaultFill(enabled: enabled)
         #endif
     }
@@ -125,7 +132,7 @@ final class AppEnvironment {
             return nil
         }
         // Same condition as `SparkleUpdater`.
-        #if canImport(Sparkle) && !MATCHA_CHROMIUM && !APP_STORE
+        #if !APP_STORE
             return SparkleUpdater()
         #else
             return nil

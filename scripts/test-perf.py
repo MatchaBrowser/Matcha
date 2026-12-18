@@ -199,10 +199,10 @@ class PerfTests(unittest.TestCase):
         self.assertEqual(network.split(), ["Matcha", "Networking", "961", "0,0", "%", "—", "—"])
 
     def test_chromium_processes_have_their_groups(self):
-        name = "Matcha Chromium"
+        name = "Matcha"
         folder = f"/Applications/{name}.app/Contents"
         listing = (
-            f'1) "{name}" ASN:0x0-0x1:\n    bundleID="com.matchabrowser.matcha.chromium"\n'
+            f'1) "{name}" ASN:0x0-0x1:\n    bundleID="com.matchabrowser.matcha"\n'
             "    pid = 10 type=\"Foreground\"\n    coalition: 5  { 10 11 12 13 14 }\n"
         )
         helper = f"{folder}/Frameworks/{name} Helper"

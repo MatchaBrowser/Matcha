@@ -25,7 +25,7 @@ public enum BrowserSchema {
         return ModelConfiguration(name, schema: schema, isStoredInMemoryOnly: inMemory, cloudKitDatabase: .none)
     }
 
-    /// Outside the sandbox (the Chromium version), SwiftData's default place is the Application Support every app
+    /// Outside the sandbox, SwiftData's default place is the Application Support every app
     /// shares: the store goes in the app's own folder instead, named as SwiftData would (`default.store`). Nil in a
     /// container, where SwiftData's place is already the app's.
     private static func unsandboxedStoreURL(name: String?) -> URL? {

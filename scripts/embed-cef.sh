@@ -1,5 +1,5 @@
 #!/bin/bash
-# Build phase "Embed CEF" of the Matcha Chromium target (task 15.2): puts CEF's framework and the helper apps in the
+# Build phase "Embed CEF" (task 15.2): puts CEF's framework and the helper apps in the
 # app's Frameworks folder, then signs them with the app's identity, before Xcode signs the app itself.
 #   - CEF: scripts/fetch-cef.sh (downloaded once into build/cef);
 #   - the helpers: Packages/MatchaEngineCEF/Helper, built by CMake into build/cef/helpers, one per kind of process

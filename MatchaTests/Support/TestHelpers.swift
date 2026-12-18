@@ -119,8 +119,9 @@ public nonisolated func testOrigin(
     required(SiteOrigin(scheme: scheme, host: host, port: port), else: SiteOrigin(scheme: "https", host: "invalid.test", port: nil)!)
 }
 
-/// Defaults suites of a test, erased with it (review TS3): the tests run in Matcha's own container, where a suite left
-/// behind, even emptied by `removePersistentDomain`, stays as a plist. Held by the test (a property of its type): when
+/// Defaults suites of a test, erased with it (review TS3), in the temporary folder: by name alone, they would be files of
+/// the user's own Preferences, where a suite left behind, even emptied by `removePersistentDomain`, stays. Held by the test (a property of
+/// its type): when
 /// the test ends, each suite made by `make` is emptied and its file deleted.
 public final nonisolated class TestDefaults: @unchecked Sendable {
     private let prefix: String
@@ -132,7 +133,7 @@ public final nonisolated class TestDefaults: @unchecked Sendable {
 
     /// A new, empty suite.
     public func make() -> UserDefaults {
-        let name = "\(prefix)-\(UUID().uuidString)"
+        let name = FileManager.default.temporaryDirectory.appending(path: "\(prefix)-\(UUID().uuidString)").path
         names.append(name)
         return required(UserDefaults(suiteName: name), else: .standard)
     }
@@ -144,10 +145,7 @@ public final nonisolated class TestDefaults: @unchecked Sendable {
     /// Empties the suite `name` and deletes its file.
     public static func erase(_ name: String) {
         UserDefaults(suiteName: name)?.removePersistentDomain(forName: name)
-        let library = FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask).first
-        if let file = library?.appending(path: "Preferences/\(name).plist") {
-            try? FileManager.default.removeItem(at: file)
-        }
+        try? FileManager.default.removeItem(atPath: "\(name).plist")
     }
 }
 

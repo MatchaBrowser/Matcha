@@ -169,7 +169,8 @@ struct HistoryRecordingTests {
         #expect(record.profileID == mini.profileID)
         #expect(record.profileID != nil)
         #expect(record.spaceID == nil)
-        #expect(record.title == "Mini")
+        // The title can come after the visit (seen on the CI): it then renames it.
+        try await waitUntil { record.title == "Mini" }
         mini.close()
     }
 }

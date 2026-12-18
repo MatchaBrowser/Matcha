@@ -1,14 +1,14 @@
 #!/bin/bash
 # Tests of the Chromium engine (task 15.8): the engine contract's, the same as on WebKit, and CEF's own. Chromium needs an
-# app around it: the package's ContractApp, put in one with the framework and the helpers of the Matcha Chromium app,
-# which must have been built (scheme Matcha Chromium, Debug). Its arguments go to Swift Testing (--filter Blocker).
+# app around it: the package's ContractApp, put in one with the framework and the helpers of the Matcha app,
+# which must have been built (Debug). Its arguments go to Swift Testing (--filter Blocker).
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-BUILT="build/Build/Products/Debug/Matcha Chromium.app/Contents/Frameworks"
+BUILT="build/Build/Products/Debug/Matcha.app/Contents/Frameworks"
 [[ -d "$BUILT" ]] || {
-    echo "Matcha Chromium n'est pas compilé." >&2
+    echo "Matcha n'est pas compilé." >&2
     exit 1
 }
 PACKAGE="Packages/MatchaEngineCEF"
@@ -23,14 +23,14 @@ rsync -a --delete --exclude 'MatchaKit.framework' --exclude 'libMatchaKit.dylib'
 cp "$PRODUCTS/libMatchaKit.dylib" "$CONTENTS/Frameworks/"
 cp -R "$PRODUCTS"/*.bundle "$CONTENTS/Resources/"
 # CEF finds its helpers by the name of the app's executable.
-EXECUTABLE="$CONTENTS/MacOS/Matcha Chromium"
+EXECUTABLE="$CONTENTS/MacOS/Matcha"
 cp "$PRODUCTS/ContractApp" "$EXECUTABLE"
 cat > "$CONTENTS/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-    <key>CFBundleExecutable</key><string>Matcha Chromium</string>
+    <key>CFBundleExecutable</key><string>Matcha</string>
     <key>CFBundleIdentifier</key><string>$IDENTIFIER</string>
     <key>CFBundleName</key><string>ContractApp</string>
     <key>CFBundlePackageType</key><string>APPL</string>

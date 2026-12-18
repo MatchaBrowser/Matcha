@@ -16,8 +16,8 @@ struct AppDirectoriesTests {
     }
 
     @Test func `an app outside the sandbox gets a folder of its own`() {
-        let own = AppDirectories.own(in: base, bundleIdentifier: "com.matchabrowser.matcha.chromium", environment: [:])
-        #expect(own == base.appendingPathComponent("com.matchabrowser.matcha.chromium", isDirectory: true))
+        let own = AppDirectories.own(in: base, bundleIdentifier: "com.matchabrowser.matcha", environment: [:])
+        #expect(own == base.appendingPathComponent("com.matchabrowser.matcha", isDirectory: true))
     }
 
     @Test func `without an identifier the folder is the system's`() {

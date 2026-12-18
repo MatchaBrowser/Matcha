@@ -12,6 +12,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     var pageFind: PageFindResponder?
     /// Given by `MatchaApp` too: an update being installed quits the app without asking.
     var updater: (any AppUpdater)?
+    /// Given by `MatchaApp` too: so does a relaunch the user asked for.
+    var relaunch: AppRelaunch?
 
     /// Web addresses and HTML files that macOS hands over to Matcha (task 8.2).
     func application(_: NSApplication, open urls: [URL]) {
@@ -19,7 +21,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationShouldTerminate(_: NSApplication) -> NSApplication.TerminateReply {
-        QuitConfirmation.shouldTerminate(isUpdating: updater?.isRelaunching == true)
+        QuitConfirmation.shouldTerminate(isRelaunching: updater?.isRelaunching == true || relaunch?.isRelaunching == true)
     }
 
     // MARK: Edit > Find

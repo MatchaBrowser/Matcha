@@ -18,6 +18,6 @@ struct QuitConfirmationTests {
     }
 
     @Test func `an update the user accepted restarts the app without asking`() {
-        #expect(!QuitConfirmation.asks(isEnabled: true, quitReason: nil, isUpdating: true))
+        #expect(!QuitConfirmation.asks(isEnabled: true, quitReason: nil, isRelaunching: true))
     }
 }

@@ -61,7 +61,7 @@ struct DownloadIntegrationTests {
         #expect(manager.tabs.count == 1)
     }
 
-    /// The sandbox quarantines the file written by WebKit on behalf of Matcha.
+    /// WebKit writes the file on behalf of Matcha, which quarantines it if WebKit didn't.
     @Test func `downloaded file is quarantined`() async throws {
         let page = try await openPage(body: "<a id='l' download='script.command' href='data:text/plain,echo'>script</a>")
 

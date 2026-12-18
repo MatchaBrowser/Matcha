@@ -1,0 +1,146 @@
+# Publishes Matcha from GitHub, by hand: Actions > Publication > Run workflow, with the version. The checks of check.yml
+# first, then scripts/release.sh builds, signs, notarizes and, only if “Publier” is ticked, makes the
+# release and its entry in the updates' feed. Otherwise the images are only attached to the run.
+#
+# One app for the Mac, with both engines (task 16.7). Linux will have its job once Matcha has an app there (its
+# interface is SwiftUI and AppKit, its storage SwiftData: none exists on Linux).
+#
+# The secrets belong to the environment “publication” (Settings > Environments), never to the repository: with them, anyone
+# could send an update to every user. The environment only accepts main and waits for a reviewer's approval.
+#   DEVELOPER_ID_CERTIFICATE, DEVELOPER_ID_CERTIFICATE_PASSWORD   the .p12 (base64) and its password
+#   NOTARY_KEY, NOTARY_KEY_ID, NOTARY_ISSUER                      an App Store Connect API key (.p8 text), Developer role
+#   SPARKLE_PRIVATE_KEY                                           the updates' key (generate_keys -x)
+name: Publication
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version, en chiffres (1.2.0)
+        required: true
+        type: string
+      publish:
+        description: Publier (sinon, essai sans rien publier)
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+# One publication at a time, never cancelled halfway.
+concurrency:
+  group: publication
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/check.yml
+
+  mac:
+    name: Mac
+    needs: check
+    # Same machine and Xcode as check.yml (review DI6).
+    runs-on: xcode-27
+    # Apple's notary usually answers in minutes, sometimes in an hour.
+    timeout-minutes: 180
+    environment: publication
+    permissions:
+      # The tag, the release and the gh-pages branch.
+      contents: write
+    env:
+      XCODE: /Applications/Xcode_27.1.app
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The build number counts the commits.
+          fetch-depth: 0
+          # The token stays out of .git/config (review DI5): only the publishing step has it.
+          persist-credentials: false
+
+      - name: Xcode fixé
+        run: |
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+
+      - name: Outils
+        # cmake: Chromium's helper apps.
+        run: |
+          brew install create-dmg
+          command -v cmake || brew install cmake
+
+      - name: Certificat et clé de notarisation
+        # In a keychain and a folder of this job only, deleted at its end.
+        env:
+          CERTIFICATE: ${{ secrets.DEVELOPER_ID_CERTIFICATE }}
+          CERTIFICATE_PASSWORD: ${{ secrets.DEVELOPER_ID_CERTIFICATE_PASSWORD }}
+          NOTARY_KEY: ${{ secrets.NOTARY_KEY }}
+          NOTARY_KEY_ID: ${{ secrets.NOTARY_KEY_ID }}
+          NOTARY_ISSUER: ${{ secrets.NOTARY_ISSUER }}
+          SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+        run: |
+          for name in CERTIFICATE CERTIFICATE_PASSWORD NOTARY_KEY NOTARY_KEY_ID NOTARY_ISSUER SPARKLE_PRIVATE_KEY; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::Secret absent de l'environnement « publication » : $name (voir l'en-tête de publish.yml)."
+              exit 1
+            fi
+          done
+          keychain="$RUNNER_TEMP/signing.keychain-db"
+          password="$(uuidgen)"
+          security create-keychain -p "$password" "$keychain"
+          # Open for the whole job: the notary may take long between two signatures.
+          security set-keychain-settings -lut 14400 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          base64 --decode <<< "$CERTIFICATE" > "$RUNNER_TEMP/certificate.p12"
+          security import "$RUNNER_TEMP/certificate.p12" -k "$keychain" -P "$CERTIFICATE_PASSWORD" -T /usr/bin/codesign
+          rm "$RUNNER_TEMP/certificate.p12"
+          # The intermediate authority of the certificate: an exported .p12 holds the certificate and its key only.
+          curl -fsSL -o "$RUNNER_TEMP/DeveloperIDG2CA.cer" https://www.apple.com/certificateauthority/DeveloperIDG2CA.cer
+          security import "$RUNNER_TEMP/DeveloperIDG2CA.cer" -k "$keychain" || true
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$password" "$keychain" > /dev/null
+          security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
+          (umask 077 && printf '%s\n' "$NOTARY_KEY" > "$RUNNER_TEMP/notary.p8")
+
+      - name: Compilation, notarisation et publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MATCHA_NOTARY_KEY: ${{ runner.temp }}/notary.p8
+          MATCHA_NOTARY_KEY_ID: ${{ secrets.NOTARY_KEY_ID }}
+          MATCHA_NOTARY_ISSUER: ${{ secrets.NOTARY_ISSUER }}
+          MATCHA_SPARKLE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+          PUBLISH: ${{ inputs.publish }}
+        run: |
+          # Who signs the tag and the feed's commit; the token through gh, for git push.
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          gh auth setup-git
+          if [[ "$PUBLISH" == true ]]; then
+            scripts/release.sh "$VERSION"
+          else
+            scripts/release.sh "$VERSION" --dry-run
+          fi
+
+      - name: Image disque
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Matcha-${{ inputs.version }}
+          path: build/release/*/*.dmg
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Secrets supprimés
+        if: always()
+        run: |
+          security delete-keychain "$RUNNER_TEMP/signing.keychain-db" 2> /dev/null || true
+          rm -f "$RUNNER_TEMP/notary.p8" "$RUNNER_TEMP/certificate.p12"
+
+      - name: Journaux
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: journaux
+          path: |
+            build/package/*/build.log
+            build/package/*/hdiutil.log
+            build/release/*/notarization-*.json

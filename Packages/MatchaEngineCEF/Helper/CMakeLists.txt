@@ -1,4 +1,4 @@
-# The helper apps of the Chromium version (task 15.2), built by scripts/embed-cef.sh with CEF's own CMake files, as in
+# The helper apps of Chromium (task 15.2), built by scripts/embed-cef.sh with CEF's own CMake files, as in
 # CEF's cefsimple sample: one program, copied under each name CEF looks for (" Helper", " Helper (GPU)"…).
 cmake_minimum_required(VERSION 3.21)
 set(CMAKE_CONFIGURATION_TYPES Release CACHE STRING "Supported configurations" FORCE)

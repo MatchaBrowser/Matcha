@@ -27,8 +27,7 @@ import tempfile
 import time
 from dataclasses import dataclass, field
 
-# The WebKit version and the Chromium one.
-APP_BUNDLES = {"com.matchabrowser.matcha", "com.matchabrowser.matcha.chromium"}
+APP_BUNDLES = {"com.matchabrowser.matcha"}
 
 # Groups shown, in this order: key (written in the CSV files) and title.
 GROUPS = [

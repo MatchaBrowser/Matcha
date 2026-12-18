@@ -3281,6 +3281,35 @@
         }
       }
     },
+    "Browser engine" : {
+      "comment" : "Settings > Advanced: which engine shows the pages, WebKit or Chromium",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Browser-Engine"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Motor del navegador"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moteur du navigateur"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Motore del browser"
+          }
+        }
+      }
+    },
     "Cancel" : {
       "comment" : "Vault editor",
       "localizations" : {
@@ -10649,6 +10678,35 @@
         }
       }
     },
+    "Matcha can't bring over your data." : {
+      "comment" : "Alert at the first launch of the version that keeps its data in another folder",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Matcha kann Ihre Daten nicht übernehmen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Matcha no puede traspasar tus datos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Matcha ne peut pas reprendre vos données."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Matcha non può trasferire i tuoi dati."
+          }
+        }
+      }
+    },
     "Matcha can't connect to the server “%@”." : {
       "comment" : "Page shown when a server refuses the connection; %@ is the website",
       "localizations" : {
@@ -11108,6 +11166,35 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Matcha usa questa scorciatoia per un altro comando."
+          }
+        }
+      }
+    },
+    "Matcha will use %@ the next time it opens." : {
+      "comment" : "Settings > Advanced: the engine was changed; %@ is WebKit or Chromium",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Matcha verwendet %@ beim nächsten Öffnen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Matcha usará %@ la próxima vez que se abra."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Matcha utilisera %@ à sa prochaine ouverture."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Matcha userà %@ alla prossima apertura."
           }
         }
       }
@@ -15653,6 +15740,35 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Regione"
+          }
+        }
+      }
+    },
+    "Relaunch Now" : {
+      "comment" : "Settings > Advanced: quits Matcha and opens it again with the chosen engine",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jetzt neu starten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reiniciar ahora"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Relancer maintenant"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riavvia ora"
           }
         }
       }
@@ -21341,6 +21457,35 @@
         }
       }
     },
+    "This version keeps your tabs, settings and website data in a new place, and copying them failed (%@). Nothing is lost: the originals are untouched. Quit any other open copy of Matcha, check that your disk has free space, then try again." : {
+      "comment" : "Alert at the first launch of the version that keeps its data in another folder; %@ is the error code",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Version bewahrt Ihre Tabs, Einstellungen und Websitedaten an einem neuen Ort auf, und das Kopieren ist fehlgeschlagen (%@). Nichts ist verloren: Die Originale sind unverändert. Beenden Sie jede andere geöffnete Kopie von Matcha, prüfen Sie, ob auf der Festplatte Platz frei ist, und versuchen Sie es dann erneut."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta versión guarda tus pestañas, ajustes y datos de sitios web en un lugar nuevo, y no se pudieron copiar (%@). No se ha perdido nada: los originales están intactos. Cierra cualquier otra copia abierta de Matcha, comprueba que haya espacio libre en el disco y vuelve a intentarlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette version range vos onglets, vos réglages et les données des sites à un nouvel endroit, et leur copie a échoué (%@). Rien n’est perdu : les originaux sont intacts. Quittez toute autre copie ouverte de Matcha, vérifiez qu’il reste de la place sur le disque, puis réessayez."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa versione conserva pannelli, impostazioni e dati dei siti web in una nuova posizione, e la copia non è riuscita (%@). Nulla è andato perso: gli originali sono intatti. Esci da ogni altra copia aperta di Matcha, verifica che ci sia spazio libero sul disco, poi riprova."
+          }
+        }
+      }
+    },
     "This version will also be able to:" : {
       "comment" : "Extension update sheet: title of the permissions the new version adds",
       "localizations" : {
@@ -23914,6 +24059,35 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "I tuoi pannelli, Space e impostazioni restano su questo Mac. Non si sincronizzano più con gli altri Mac."
+          }
+        }
+      }
+    },
+    "Your tabs, Spaces, history, notes and vault stay the same. Each engine keeps its own cookies: you may need to sign in to websites again. Extensions and printing work with WebKit only." : {
+      "comment" : "Settings > Advanced: note under the choice of the browser engine",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ihre Tabs, Spaces, Ihr Verlauf, Ihre Notizen und Ihr Tresor bleiben gleich. Jede Engine behält ihre eigenen Cookies: Eventuell müssen Sie sich bei Websites erneut anmelden. Erweiterungen und Drucken funktionieren nur mit WebKit."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus pestañas, Spaces, historial, notas y bóveda siguen igual. Cada motor guarda sus propias cookies: puede que tengas que volver a iniciar sesión en los sitios web. Las extensiones y la impresión solo funcionan con WebKit."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos onglets, Spaces, historique, notes et coffre-fort restent les mêmes. Chaque moteur garde ses propres cookies : il faudra peut-être vous reconnecter aux sites. Les extensions et l’impression ne marchent qu’avec WebKit."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pannelli, Space, cronologia, note e cassaforte restano gli stessi. Ogni motore conserva i propri cookie: potresti dover accedere di nuovo ai siti web. Le estensioni e la stampa funzionano solo con WebKit."
           }
         }
       }
